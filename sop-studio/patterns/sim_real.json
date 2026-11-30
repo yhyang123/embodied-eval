@@ -1,0 +1,677 @@
+{
+  "id": "sim_real",
+  "version": "1.0.0",
+  "status": "stable",
+  "title": {
+    "zh": "仿真到真实迁移",
+    "en": "Sim-to-real transfer"
+  },
+  "summary": {
+    "zh": "同一能力从仿真换到真实机器人之后还剩多少。任务、目标、指令、控制器接口与动作预算尽量固定，只改变执行域；每一对 sim/real 任务单独保留配对关系。",
+    "en": "How much of a capability survives the move from simulation to a real robot. Task, goal, instruction, controller interface and action budget stay fixed; only the execution domain changes, and every sim/real task pair keeps its pairing."
+  },
+  "anchor": "Table 10 row 8; Section 4.1; Appendix B.2",
+  "when_to_use": {
+    "zh": "论文或发布同时给出仿真与真机结果，读者需要知道迁移差距有多大、是否值得信。",
+    "en": "A paper or release reports both simulation and real results, and a reader needs to know how large the transfer gap is and whether to trust it."
+  },
+  "blocks": [
+    {
+      "step": 1,
+      "id": "question",
+      "title": {
+        "zh": "问题与对照",
+        "en": "Question and contrast"
+      },
+      "fields": [
+        {
+          "key": "claim",
+          "label": {
+            "zh": "要支持的结论",
+            "en": "Claim to support"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "例：在任务、目标与动作预算匹配的前提下，真机成功率相对仿真下降不超过 15 个百分点。",
+            "en": "e.g. With matched tasks, goals and action budget, real success falls no more than 15 points below simulation."
+          },
+          "why": {
+            "zh": "不写“匹配前提”的迁移结论无法与“换了更简单任务”区分。",
+            "en": "A transfer claim without the matching premise cannot be told apart from \"we used an easier task\"."
+          },
+          "paper": "Table 10 row 8"
+        },
+        {
+          "key": "hidden_mistake",
+          "label": {
+            "zh": "高分可能掩盖的错误",
+            "en": "What a high score could hide"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "仿真和真机用不同的任务池或不同成功判据，然后把两组数字直接相减；或只在真机上跑仿真里最简单的子集。",
+            "en": "Simulation and real use different task pools or success criteria and the two numbers are subtracted anyway; or only the easiest simulation subset is run on hardware."
+          },
+          "why": {
+            "zh": "两域任务不匹配时，差值测的是任务难度差，不是迁移。",
+            "en": "When the task pools differ, the difference measures task difficulty, not transfer."
+          },
+          "paper": "Table 10 row 8; Section 4.1"
+        },
+        {
+          "key": "domain_change",
+          "label": {
+            "zh": "只改变了什么",
+            "en": "What actually changed"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "只把执行域从仿真换成真机；观测、动作接口、控制频率与预算不变。",
+            "en": "Only the execution domain moved from simulation to hardware; observations, action interface, control rate and budget are unchanged."
+          },
+          "why": {
+            "zh": "同时改了接口，就无法说清差距来自迁移还是来自重新调参。",
+            "en": "Changing the interface too makes the gap unattributable between transfer and re-tuning."
+          },
+          "paper": "Table 10 row 8"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "resource",
+      "title": {
+        "zh": "资源与保留集",
+        "en": "Resources and holdouts"
+      },
+      "fields": [
+        {
+          "key": "resource_decision",
+          "label": {
+            "zh": "资源决策",
+            "en": "Reuse, extend, or build"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "reuse",
+              "label": {
+                "zh": "复用已有 sim/real 配对",
+                "en": "Reuse an existing sim/real pair"
+              }
+            },
+            {
+              "value": "extend",
+              "label": {
+                "zh": "扩展（补真机侧）",
+                "en": "Extend (add the real side)"
+              }
+            },
+            {
+              "value": "build",
+              "label": {
+                "zh": "新建",
+                "en": "Build"
+              }
+            }
+          ],
+          "why": {
+            "zh": "补齐真机侧是常见做法，但必须写清哪一侧是新增的。",
+            "en": "Adding the real side is common, but say which side is new."
+          },
+          "paper": "Section 4.2"
+        },
+        {
+          "key": "resources",
+          "label": {
+            "zh": "资源与版本",
+            "en": "Resource and version"
+          },
+          "widget": "text",
+          "required": true,
+          "placeholder": {
+            "zh": "例：SIMPLER Google 任务集 + 对应真机工位",
+            "en": "e.g. SIMPLER Google task set plus the corresponding hardware station"
+          },
+          "why": {
+            "zh": "两域各自的版本都要固定，缺一侧就无法复核配对。",
+            "en": "Both domains need pinned versions; a missing side makes the pairing unverifiable."
+          }
+        },
+        {
+          "key": "pairing_rule",
+          "label": {
+            "zh": "配对规则",
+            "en": "Pairing rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "逐任务一对一配对：同一目标物、同一容器、同一初始布局族、同一指令文本。",
+            "en": "One-to-one per task: same object, same container, same initial-layout family, same instruction text."
+          },
+          "why": {
+            "zh": "配对是整份计划的核心；靠任务名相似不算配对。",
+            "en": "Pairing is the core of the plan; similar task names are not a pairing."
+          },
+          "paper": "Table 10 row 8"
+        },
+        {
+          "key": "unpaired_handling",
+          "label": {
+            "zh": "无配对的试次怎么处理",
+            "en": "Unpaired trials"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "excluded",
+              "label": {
+                "zh": "排除并计数",
+                "en": "Exclude and count"
+              }
+            },
+            {
+              "value": "reported_apart",
+              "label": {
+                "zh": "单独报告",
+                "en": "Report separately"
+              }
+            }
+          ],
+          "why": {
+            "zh": "把无配对的试次混进任一域，都会让差值失去意义。",
+            "en": "Mixing unpaired trials into either domain makes the difference meaningless."
+          },
+          "paper": "Table 10 row 8"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "execution",
+      "title": {
+        "zh": "执行与单次判定",
+        "en": "Execution and trial scoring"
+      },
+      "fields": [
+        {
+          "key": "adaptation_budget",
+          "label": {
+            "zh": "真机侧允许的适配",
+            "en": "Adaptation allowed on hardware"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "允许相机内外参标定与一次光照校准；不重新训练、不微调策略。",
+            "en": "Camera intrinsics/extrinsics calibration and one lighting calibration are allowed; no retraining or fine-tuning."
+          },
+          "why": {
+            "zh": "微调过的“迁移”测的是适配预算，不是策略本身。",
+            "en": "After fine-tuning, the measured quantity is the adaptation budget, not the policy."
+          },
+          "paper": "Table 10 row 8; Appendix B.2"
+        },
+        {
+          "key": "success_predicate",
+          "label": {
+            "zh": "两域共用的成功判据",
+            "en": "Success predicate shared by both domains"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "同一目标容纳关系与同一稳定时间；真机额外记录但不算入判据的指标另列。",
+            "en": "Same containment relation and same settle time; hardware-only metrics are listed separately and do not enter the predicate."
+          },
+          "why": {
+            "zh": "判据不同则两域数字不可减。",
+            "en": "Different predicates make the two numbers non-subtractable."
+          },
+          "paper": "Table 10 row 8"
+        },
+        {
+          "key": "trial_count_note",
+          "label": {
+            "zh": "两域试次数",
+            "en": "Trials per domain"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "每任务仿真 24 次、真机 12 次；报告时给出两域各自样本量。",
+            "en": "24 simulation and 12 hardware trials per task; report both sample sizes."
+          },
+          "why": {
+            "zh": "真机样本通常更少，不写样本量会把噪声读成迁移差距。",
+            "en": "Hardware samples are usually fewer; without sample sizes noise reads as transfer gap."
+          },
+          "paper": "Appendix B.2"
+        },
+        {
+          "key": "reset_rule",
+          "label": {
+            "zh": "重置规则",
+            "en": "Reset rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "每域各自独立 reset；初始布局族一一对应。",
+            "en": "Independent reset per domain; initial-layout families correspond one to one."
+          },
+          "why": {
+            "zh": "两域初始状态不对应，差值是初始条件差。",
+            "en": "Mismatched initial states make the difference an initial-condition artifact."
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "metrics",
+      "title": {
+        "zh": "指标与验收",
+        "en": "Metrics and acceptance"
+      },
+      "fields": [
+        {
+          "key": "denominator",
+          "label": {
+            "zh": "分母",
+            "en": "Denominator"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "两域各自的有效试次；配对差值只用成对的两侧都有效的试次。",
+            "en": "Valid trials per domain; the paired difference uses only pairs valid on both sides."
+          },
+          "why": {
+            "zh": "配对指标的分母是“对”，不是任一侧的试次数。",
+            "en": "The paired metric is over pairs, not over trials on either side."
+          },
+          "paper": "Table 10 row 8"
+        },
+        {
+          "key": "component_reports",
+          "label": {
+            "zh": "分开报告的成分",
+            "en": "Components reported separately"
+          },
+          "widget": "multi",
+          "required": true,
+          "options": [
+            {
+              "value": "sim_success",
+              "label": {
+                "zh": "仿真成功",
+                "en": "Simulation success"
+              }
+            },
+            {
+              "value": "real_success",
+              "label": {
+                "zh": "真机成功",
+                "en": "Hardware success"
+              }
+            },
+            {
+              "value": "gap",
+              "label": {
+                "zh": "迁移差距",
+                "en": "Transfer gap"
+              }
+            },
+            {
+              "value": "ordering",
+              "label": {
+                "zh": "两域排序一致性",
+                "en": "Cross-domain ordering"
+              }
+            },
+            {
+              "value": "adaptation",
+              "label": {
+                "zh": "适配与数据暴露",
+                "en": "Adaptation and exposure"
+              }
+            }
+          ],
+          "why": {
+            "zh": "排序一致性是独立结论：差距小不等于名次一致。",
+            "en": "Ordering is a separate claim; a small gap does not imply the same ranking."
+          },
+          "paper": "Table 10 row 8"
+        },
+        {
+          "key": "acceptance",
+          "label": {
+            "zh": "可接受的迁移差距",
+            "en": "Acceptable transfer gap"
+          },
+          "widget": "number",
+          "unit": "pp",
+          "required": true,
+          "why": {
+            "zh": "差距上限要在看真机结果之前定下，否则会事后放宽。",
+            "en": "Fix the gap ceiling before seeing hardware results, or it will be loosened afterwards."
+          }
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "lock",
+      "title": {
+        "zh": "检查与锁定",
+        "en": "Check and lock"
+      },
+      "fields": [
+        {
+          "key": "dry_run",
+          "label": {
+            "zh": "锁定前的干跑",
+            "en": "Dry run before locking"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "用脚本策略在两域各跑一遍，确认配对表能一一对上、无配对试次被排除并计数。",
+            "en": "Run a scripted policy in both domains to confirm the pairing table matches one to one and unpaired trials are excluded and counted."
+          },
+          "why": {
+            "zh": "配对表错位是这类计划最常见也最难发现的错误。",
+            "en": "A misaligned pairing table is the most common and least visible error here."
+          },
+          "paper": "Section 4.3"
+        },
+        {
+          "key": "replacement_rule",
+          "label": {
+            "zh": "排除与替换",
+            "en": "Exclusion and replacement"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "真机侧硬件故障可替换并记录；策略失败一律保留。",
+            "en": "Hardware faults may be replaced and recorded; policy failures are always kept."
+          },
+          "why": {
+            "zh": "替换策略失败会系统性缩小迁移差距。",
+            "en": "Replacing policy failures systematically shrinks the transfer gap."
+          }
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "sim_success",
+      "label": {
+        "zh": "仿真成功率",
+        "en": "Simulation success"
+      },
+      "kind": "mean_bool",
+      "where": "valid and domain == \"sim\" and success",
+      "denom": "valid and domain == \"sim\"",
+      "unit": "%"
+    },
+    {
+      "id": "real_success",
+      "label": {
+        "zh": "真机成功率",
+        "en": "Hardware success"
+      },
+      "kind": "mean_bool",
+      "where": "valid and domain == \"real\" and success",
+      "denom": "valid and domain == \"real\"",
+      "unit": "%"
+    },
+    {
+      "id": "transfer_gap",
+      "label": {
+        "zh": "迁移差距（配对均值差）",
+        "en": "Paired transfer gap"
+      },
+      "kind": "paired_gap",
+      "group": "pair_id",
+      "left": "domain == \"sim\"",
+      "right": "domain == \"real\"",
+      "where": "valid",
+      "unit": "pp"
+    },
+    {
+      "id": "real_failures",
+      "label": {
+        "zh": "真机失败原因分布",
+        "en": "Hardware failure reasons"
+      },
+      "kind": "value_counts",
+      "field": "failure_reason",
+      "where": "valid and domain == \"real\" and not success",
+      "unit": "count"
+    }
+  ],
+  "rules": [
+    {
+      "id": "SR-01",
+      "level": "error",
+      "stage": "plan",
+      "field": "pairing_rule",
+      "when": "unset(pairing_rule)",
+      "message": {
+        "zh": "配对规则未写：两域数字无法相减。",
+        "en": "No pairing rule; the two domains cannot be subtracted."
+      },
+      "why": {
+        "zh": "配对是迁移结论成立的前提。",
+        "en": "Pairing is the premise that makes a transfer claim valid."
+      },
+      "paper": "Table 10 row 8"
+    },
+    {
+      "id": "SR-02",
+      "level": "error",
+      "stage": "plan",
+      "field": "adaptation_budget",
+      "when": "unset(adaptation_budget)",
+      "message": {
+        "zh": "真机侧适配未界定：可能包含微调。",
+        "en": "Hardware adaptation is undefined and may include fine-tuning."
+      }
+    },
+    {
+      "id": "SR-03",
+      "level": "error",
+      "stage": "plan",
+      "field": "success_predicate",
+      "when": "unset(success_predicate)",
+      "message": {
+        "zh": "两域共用的成功判据未写。",
+        "en": "The shared success predicate is missing."
+      }
+    },
+    {
+      "id": "SR-04",
+      "level": "warn",
+      "stage": "plan",
+      "field": "unpaired_handling",
+      "when": "unset(unpaired_handling)",
+      "message": {
+        "zh": "未说明无配对试次如何处理。",
+        "en": "Unpaired trials have no declared handling."
+      }
+    },
+    {
+      "id": "SR-05",
+      "level": "warn",
+      "stage": "plan",
+      "field": "denominator",
+      "when": "set(denominator) and not (\"对\" in denominator) and not (\"pair\" in denominator)",
+      "message": {
+        "zh": "分母里没提配对单位：成对指标的分母应为“对”。",
+        "en": "The denominator does not mention pairs; the paired metric should be over pairs."
+      }
+    },
+    {
+      "id": "SR-L1",
+      "level": "error",
+      "stage": "log",
+      "field": "pairing_rule",
+      "when": "count(unpaired) > 0 and unset(unpaired_handling)",
+      "message": {
+        "zh": "日志中有无配对试次，而计划未声明处理方式。",
+        "en": "Unpaired trials appear in the log but the plan declares no handling."
+      },
+      "paper": "Table 10 row 8"
+    },
+    {
+      "id": "SR-L2",
+      "level": "warn",
+      "stage": "log",
+      "field": "adaptation_budget",
+      "when": "count(retrained) > 0",
+      "message": {
+        "zh": "有真机试次用到了重新训练：迁移差距不再可归因于域变化。",
+        "en": "Some hardware trials involved retraining; the gap is no longer attributable to the domain."
+      },
+      "paper": "Table 10 row 8"
+    },
+    {
+      "id": "SR-L3",
+      "level": "warn",
+      "stage": "log",
+      "field": "trial_count_note",
+      "when": "count(valid) > 0 and count(domain_sim) == 0",
+      "message": {
+        "zh": "日志中没有仿真侧试次：无法计算迁移差距。",
+        "en": "No simulation trials in the log; no transfer gap can be computed."
+      }
+    }
+  ],
+  "log": {
+    "episode_fields": {
+      "episode_id": {
+        "type": "string",
+        "required": true,
+        "desc": {
+          "zh": "唯一试次 ID",
+          "en": "Unique trial id"
+        }
+      },
+      "pair_id": {
+        "type": "string",
+        "required": true,
+        "desc": {
+          "zh": "sim/real 配对编号",
+          "en": "Pair id shared by the sim and real trial"
+        }
+      },
+      "domain": {
+        "type": "enum",
+        "required": true,
+        "desc": {
+          "zh": "仿真或真机",
+          "en": "Simulation or hardware"
+        },
+        "values": [
+          "sim",
+          "real"
+        ]
+      },
+      "valid": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "该 episode 是否有效（无效起点才可替换）",
+          "en": "Whether the episode is valid (only invalid starts may be replaced)"
+        }
+      },
+      "success": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "是否达到成功判据",
+          "en": "Whether the success predicate held"
+        }
+      },
+      "failure_reason": {
+        "type": "string",
+        "required": false,
+        "desc": {
+          "zh": "失败原因（真机失败原因单独报）",
+          "en": "Failure reason (hardware reasons reported separately)"
+        }
+      },
+      "unpaired": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "该试次是否没有配对成员",
+          "en": "Whether this trial has no counterpart"
+        }
+      },
+      "retrained": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "是否为迁移做过头训练或在线适配",
+          "en": "Whether fine-tuning or online adaptation was used for transfer"
+        }
+      },
+      "adaptation_note": {
+        "type": "string",
+        "required": false,
+        "desc": {
+          "zh": "适配内容与预算",
+          "en": "What adaptation was done and under what budget"
+        }
+      }
+    },
+    "counts": {
+      "valid": {
+        "expr": "valid",
+        "desc": {
+          "zh": "有效试次数",
+          "en": "Valid episodes"
+        }
+      },
+      "unpaired": {
+        "expr": "unpaired",
+        "desc": {
+          "zh": "无配对的试次数",
+          "en": "Trials without a counterpart"
+        }
+      },
+      "retrained": {
+        "expr": "retrained",
+        "desc": {
+          "zh": "做过适配的试次数",
+          "en": "Trials that involved adaptation"
+        }
+      },
+      "domain_sim": {
+        "expr": "domain == \"sim\"",
+        "desc": {
+          "zh": "仿真试次数",
+          "en": "Simulation trials"
+        }
+      },
+      "pair_id": {
+        "expr": "set(pair_id)",
+        "desc": {
+          "zh": "带配对编号的试次数",
+          "en": "Trials carrying a pair id"
+        }
+      }
+    }
+  }
+}

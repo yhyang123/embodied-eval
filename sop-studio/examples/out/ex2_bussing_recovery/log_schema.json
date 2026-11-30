@@ -1,0 +1,126 @@
+{
+  "kind": "sopstudio/log_schema",
+  "pattern": "recovery",
+  "pattern_version": "1.0.0",
+  "file": "episodes.jsonl",
+  "format": "one JSON object per line, UTF-8, no trailing commas",
+  "required_fields": [
+    "episode_id",
+    "injected",
+    "success",
+    "valid"
+  ],
+  "episode_fields": {
+    "episode_id": {
+      "type": "string",
+      "required": true,
+      "desc": "Unique trial id"
+    },
+    "valid": {
+      "type": "boolean",
+      "required": true,
+      "desc": "Whether the episode is valid (only invalid starts may be replaced)"
+    },
+    "injected": {
+      "type": "boolean",
+      "required": true,
+      "desc": "Whether this trial received the scripted injection"
+    },
+    "recovery_success": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Whether the task requirement was re-met inside the window"
+    },
+    "recovery_time_s": {
+      "type": "number",
+      "required": false,
+      "desc": "Seconds from injection to re-meeting the requirement"
+    },
+    "success": {
+      "type": "boolean",
+      "required": true,
+      "desc": "Whether the task was finally delivered"
+    },
+    "intervention": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Human intervention occurred"
+    },
+    "natural_failure": {
+      "type": "boolean",
+      "required": false,
+      "desc": "An unplanned failure occurred"
+    },
+    "late_injection": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Injection happened later than the declared trigger"
+    },
+    "failure_reason": {
+      "type": "string",
+      "required": false,
+      "desc": "Failure reason"
+    }
+  },
+  "counts": {
+    "valid": {
+      "expr": "valid",
+      "scope": "episode",
+      "desc": "Valid episodes"
+    },
+    "injected": {
+      "expr": "injected",
+      "scope": "episode",
+      "desc": "Trials that received an injection (the denominator)"
+    },
+    "natural_failure": {
+      "expr": "natural_failure",
+      "scope": "episode",
+      "desc": "Trials with an unplanned failure"
+    },
+    "late_injection": {
+      "expr": "late_injection",
+      "scope": "episode",
+      "desc": "Injections fired at the wrong moment"
+    },
+    "intervention": {
+      "expr": "intervention",
+      "scope": "episode",
+      "desc": "Interventions among injected trials"
+    }
+  },
+  "metrics": [
+    {
+      "id": "recovery_success",
+      "label": "Recovery success",
+      "kind": "mean_bool",
+      "unit": "%",
+      "where": "valid and injected and recovery_success",
+      "denom": "valid and injected"
+    },
+    {
+      "id": "recovery_time",
+      "label": "Median recovery time",
+      "kind": "median_value",
+      "unit": "s",
+      "where": "valid and injected",
+      "field": "recovery_time_s"
+    },
+    {
+      "id": "final_completion",
+      "label": "Final completion",
+      "kind": "mean_bool",
+      "unit": "%",
+      "where": "valid and injected and success",
+      "denom": "valid and injected"
+    },
+    {
+      "id": "intervention_in_injected",
+      "label": "Intervention among injected trials",
+      "kind": "mean_bool",
+      "unit": "%",
+      "where": "valid and injected and intervention",
+      "denom": "valid and injected"
+    }
+  ]
+}

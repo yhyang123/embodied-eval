@@ -1,0 +1,2 @@
+{"episode_id": "ep-0001", "pair_id": "pair-1", "target_side": "left", "first_selection_correct": true, "success": true, "valid": true, "failure_reason": "", "timeout": false, "intervention": false}
+{"episode_id": "ep-0002", "pair_id": "", "target_side": "right", "first_selection_correct": false, "success": false, "valid": true, "failure_reason": "<why it failed>", "timeout": false, "intervention": false}

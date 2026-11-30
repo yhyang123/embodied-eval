@@ -1,0 +1,668 @@
+{
+  "id": "robustness",
+  "version": "1.0.0",
+  "status": "stable",
+  "title": {
+    "zh": "单因素鲁棒性",
+    "en": "Single-factor robustness"
+  },
+  "summary": {
+    "zh": "一个扰动因素、一个 clean 对照、一份匹配任务。报告的是同一任务在扰动下的下降量，而不是换一套更难的任务后得到的低分。",
+    "en": "One perturbation, one clean control, one matched task set. What is reported is the drop on the same task under perturbation, not a lower score from a harder task."
+  },
+  "anchor": "Table 10 row 5; Section 4.1; Section 3.3 (SIMPLER stopping)",
+  "when_to_use": {
+    "zh": "要回答“在已知干扰下性能下降多少”，且能给出 clean/perturbed 的配对任务。",
+    "en": "When the question is \"how much does performance drop under a known disturbance\", and matched clean/perturbed tasks exist."
+  },
+  "blocks": [
+    {
+      "step": 1,
+      "id": "question",
+      "title": {
+        "zh": "问题与对照",
+        "en": "Question and contrast"
+      },
+      "fields": [
+        {
+          "key": "claim",
+          "label": {
+            "zh": "要支持的结论",
+            "en": "Claim to support"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "例：在指定光照强度下，抓取成功率相对 clean 下降不超过 X 个百分点。",
+            "en": "e.g. Under the specified lighting level the grasp rate drops by at most X points versus clean."
+          },
+          "why": {
+            "zh": "鲁棒性结论必须带因素、强度和幅度三个量。",
+            "en": "A robustness claim needs the factor, its intensity, and a magnitude."
+          },
+          "paper": "Section 4.1"
+        },
+        {
+          "key": "factor",
+          "label": {
+            "zh": "扰动因素（只选一个）",
+            "en": "Perturbation factor (exactly one)"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "lighting",
+              "label": {
+                "zh": "光照",
+                "en": "Lighting"
+              }
+            },
+            {
+              "value": "occlusion",
+              "label": {
+                "zh": "遮挡",
+                "en": "Occlusion"
+              }
+            },
+            {
+              "value": "viewpoint",
+              "label": {
+                "zh": "视角",
+                "en": "Viewpoint"
+              }
+            },
+            {
+              "value": "noise",
+              "label": {
+                "zh": "传感器噪声",
+                "en": "Sensor noise"
+              }
+            },
+            {
+              "value": "friction",
+              "label": {
+                "zh": "摩擦/质量",
+                "en": "Friction or mass"
+              }
+            }
+          ],
+          "why": {
+            "zh": "同时改多个因素时，下降量无法归给任何一个。",
+            "en": "With several factors moving at once the drop belongs to none of them."
+          },
+          "paper": "Table 10 row 5"
+        },
+        {
+          "key": "factor_levels",
+          "label": {
+            "zh": "强度档位",
+            "en": "Intensity levels"
+          },
+          "widget": "text",
+          "required": true,
+          "placeholder": {
+            "zh": "例：clean / 300 lx / 50 lx",
+            "en": "e.g. clean / 300 lx / 50 lx"
+          },
+          "why": {
+            "zh": "单一“难”条件只给一个点；分档才能看出是在哪一档崩。",
+            "en": "One \"hard\" condition gives a point; levels show where it breaks."
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "resource",
+      "title": {
+        "zh": "资源与保留集",
+        "en": "Resources and holdouts"
+      },
+      "fields": [
+        {
+          "key": "resource_decision",
+          "label": {
+            "zh": "资源决策",
+            "en": "Reuse, extend, or build"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "reuse",
+              "label": {
+                "zh": "原样复用（含 clean/randomized 两档）",
+                "en": "Reuse (ships clean and randomized)"
+              }
+            },
+            {
+              "value": "extend",
+              "label": {
+                "zh": "扩展（补 matched perturbed 版本）",
+                "en": "Extend (add matched perturbed variants)"
+              }
+            },
+            {
+              "value": "build",
+              "label": {
+                "zh": "新建",
+                "en": "Build"
+              }
+            }
+          ],
+          "why": {
+            "zh": "只有 perturbed 没有 clean 对照时，下降量无从计算。",
+            "en": "Perturbed without a clean control leaves no drop to compute."
+          },
+          "paper": "Section 4.2"
+        },
+        {
+          "key": "resources",
+          "label": {
+            "zh": "资源与版本",
+            "en": "Resource and version"
+          },
+          "widget": "text",
+          "required": true,
+          "placeholder": {
+            "zh": "例：RoboTwin clean/randomized 固定 commit",
+            "en": "e.g. RoboTwin clean/randomized at a pinned commit"
+          },
+          "why": {
+            "zh": "随机化强度在不同版本间会变，下降量也会变。",
+            "en": "Randomization strength shifts between versions, and so does the drop."
+          }
+        },
+        {
+          "key": "matching_rule",
+          "label": {
+            "zh": "配对规则",
+            "en": "Matching rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "每个 clean 任务配一个只改动该因素的 perturbed 版本，目标、初始位姿范围与时限一致。",
+            "en": "Each clean task has a perturbed twin that changes only this factor, with the same goal, start range and horizon."
+          },
+          "why": {
+            "zh": "配对是“只差一个因素”的唯一保证。",
+            "en": "Pairing is the only guarantee that exactly one factor differs."
+          },
+          "paper": "Section 3.3"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "execution",
+      "title": {
+        "zh": "执行与单次判定",
+        "en": "Execution and trial scoring"
+      },
+      "fields": [
+        {
+          "key": "reset_rule",
+          "label": {
+            "zh": "重置规则",
+            "en": "Reset rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "每个条件独立 reset；两条件使用同一随机种子集合。",
+            "en": "Independent reset per condition; both conditions use the same seed set."
+          },
+          "why": {
+            "zh": "种子不同会把随机波动算成扰动影响。",
+            "en": "Different seeds turn random variation into an apparent perturbation effect."
+          },
+          "paper": "Section 3.3"
+        },
+        {
+          "key": "horizon",
+          "label": {
+            "zh": "时限与停止条件",
+            "en": "Horizon and stop condition"
+          },
+          "widget": "text",
+          "required": true,
+          "default_hint": {
+            "zh": "两条件同一时限；SIMPLER 式停止规则要显式写出。",
+            "en": "The same horizon in both conditions; state any SIMPLER-style stopping rule explicitly."
+          },
+          "why": {
+            "zh": "SIMPLER 的提前停止会改变分母，必须先声明再比较。",
+            "en": "SIMPLER-style early stopping changes the denominator and must be declared before comparing."
+          },
+          "paper": "Section 3.3"
+        },
+        {
+          "key": "success_predicate",
+          "label": {
+            "zh": "成功判据",
+            "en": "Success predicate"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "两条件使用同一目标状态判据，不因扰动放宽",
+            "en": "The same goal-state predicate in both conditions; never relaxed under perturbation"
+          },
+          "why": {
+            "zh": "放宽 perturbed 判据会直接抹掉要测的下降。",
+            "en": "Relaxing the perturbed predicate erases the very drop being measured."
+          }
+        },
+        {
+          "key": "balance_rule",
+          "label": {
+            "zh": "平衡/配对执行",
+            "en": "Balancing or pairing"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "paired",
+              "label": {
+                "zh": "成对执行（同一场景交替两条件）",
+                "en": "Paired (alternate conditions within a scene)"
+              }
+            },
+            {
+              "value": "balanced",
+              "label": {
+                "zh": "平衡但不配对",
+                "en": "Balanced but unpaired"
+              }
+            },
+            {
+              "value": "blocked",
+              "label": {
+                "zh": "分块执行",
+                "en": "Blocked"
+              }
+            }
+          ],
+          "why": {
+            "zh": "分块执行时，环境漂移会和扰动叠在一起。",
+            "en": "Under blocking, environment drift stacks on top of the perturbation."
+          },
+          "paper": "Section 4.1"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "metrics",
+      "title": {
+        "zh": "指标与验收",
+        "en": "Metrics and acceptance"
+      },
+      "fields": [
+        {
+          "key": "denominator",
+          "label": {
+            "zh": "分母",
+            "en": "Denominator"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "separate",
+              "label": {
+                "zh": "两条件分别计算",
+                "en": "Computed apart per condition"
+              }
+            },
+            {
+              "value": "pooled",
+              "label": {
+                "zh": "合并成一个分母",
+                "en": "Pooled into one denominator"
+              }
+            }
+          ],
+          "why": {
+            "zh": "合并分母后，clean 与 perturbed 的差异会被稀释。",
+            "en": "A pooled denominator dilutes the clean/perturbed difference."
+          },
+          "paper": "Table 10 row 5"
+        },
+        {
+          "key": "drop_definition",
+          "label": {
+            "zh": "下降量定义",
+            "en": "Drop definition"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "absolute",
+              "label": {
+                "zh": "绝对差（percentage points）",
+                "en": "Absolute (percentage points)"
+              }
+            },
+            {
+              "value": "relative",
+              "label": {
+                "zh": "相对下降（相对 clean 的百分比）",
+                "en": "Relative (percent of clean)"
+              }
+            },
+            {
+              "value": "both",
+              "label": {
+                "zh": "两者都报",
+                "en": "Both"
+              }
+            }
+          ],
+          "why": {
+            "zh": "clean 很低时相对下降会显得极大，只报一个会被误读。",
+            "en": "When clean is low, relative drops look huge; reporting only one invites misreading."
+          }
+        },
+        {
+          "key": "acceptance",
+          "label": {
+            "zh": "允许的最大下降",
+            "en": "Maximum permitted drop"
+          },
+          "widget": "number",
+          "unit": "pp",
+          "required": true,
+          "why": {
+            "zh": "阈值由部署风险决定，工具不代填。",
+            "en": "The threshold follows deployment risk and is never prefilled."
+          }
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "lock",
+      "title": {
+        "zh": "检查与锁定",
+        "en": "Check and lock"
+      },
+      "fields": [
+        {
+          "key": "dry_run",
+          "label": {
+            "zh": "锁定前的干跑",
+            "en": "Dry run before locking"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "抽查配对任务：把扰动关掉后，perturbed 版本应恢复到接近 clean 的表现。",
+            "en": "Spot-check pairs: with the perturbation off, the perturbed variant should return close to clean."
+          },
+          "why": {
+            "zh": "这一检查能在正式跑之前发现“配对其实改了任务”。",
+            "en": "This catches \"the pair actually changed the task\" before the scored run."
+          },
+          "paper": "Section 4.3"
+        },
+        {
+          "key": "replacement_rule",
+          "label": {
+            "zh": "排除与替换",
+            "en": "Exclusion and replacement"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "成对替换；无效起点两条件同时作废。",
+            "en": "Replace in pairs; an invalid start voids both conditions."
+          },
+          "why": {
+            "zh": "只替换一侧会制造出不对称的配对。",
+            "en": "Replacing one side creates asymmetric pairs."
+          }
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "clean_success",
+      "label": {
+        "zh": "clean 成功率",
+        "en": "Clean success"
+      },
+      "kind": "mean_bool",
+      "where": "valid and condition == \"clean\" and success",
+      "denom": "valid and condition == \"clean\"",
+      "unit": "%"
+    },
+    {
+      "id": "perturbed_success",
+      "label": {
+        "zh": "perturbed 成功率",
+        "en": "Perturbed success"
+      },
+      "kind": "mean_bool",
+      "where": "valid and condition == \"perturbed\" and success",
+      "denom": "valid and condition == \"perturbed\"",
+      "unit": "%"
+    },
+    {
+      "id": "absolute_drop",
+      "label": {
+        "zh": "绝对下降",
+        "en": "Absolute drop"
+      },
+      "kind": "difference",
+      "left": "clean_success",
+      "right": "perturbed_success",
+      "unit": "pp"
+    }
+  ],
+  "rules": [
+    {
+      "id": "RO-01",
+      "level": "error",
+      "stage": "plan",
+      "field": "factor",
+      "when": "unset(factor)",
+      "message": {
+        "zh": "未选定单一扰动因素。",
+        "en": "No single perturbation factor selected."
+      },
+      "why": {
+        "zh": "论文把“同时改变多个因素导致无法归因”列为该模式的首要失败。",
+        "en": "The paper names multi-factor change without attribution as this pattern's main failure."
+      },
+      "paper": "Table 10 row 5"
+    },
+    {
+      "id": "RO-02",
+      "level": "error",
+      "stage": "plan",
+      "field": "matching_rule",
+      "when": "unset(matching_rule)",
+      "message": {
+        "zh": "没有配对规则：clean 与 perturbed 可能不是同一任务。",
+        "en": "No matching rule; clean and perturbed may not be the same task."
+      }
+    },
+    {
+      "id": "RO-03",
+      "level": "warn",
+      "stage": "plan",
+      "field": "balance_rule",
+      "when": "balance_rule == \"blocked\"",
+      "message": {
+        "zh": "分块执行时，环境漂移会叠加到扰动效应上。",
+        "en": "Under blocking, environment drift adds to the perturbation effect."
+      },
+      "paper": "Section 4.1"
+    },
+    {
+      "id": "RO-04",
+      "level": "warn",
+      "stage": "plan",
+      "field": "drop_definition",
+      "when": "drop_definition == \"relative\"",
+      "message": {
+        "zh": "只报相对下降：clean 偏低时数值会失真，建议同时报绝对差。",
+        "en": "Relative-only reporting distorts when clean is low; report the absolute drop too."
+      }
+    },
+    {
+      "id": "RO-05",
+      "level": "error",
+      "stage": "plan",
+      "field": "denominator",
+      "when": "denominator == \"pooled\"",
+      "message": {
+        "zh": "分母写成合并：两条件必须分别计算。",
+        "en": "The denominator is pooled; the two conditions must be computed apart."
+      }
+    },
+    {
+      "id": "RO-L1",
+      "level": "error",
+      "stage": "log",
+      "field": "matching_rule",
+      "when": "count(pair_id) == 0",
+      "message": {
+        "zh": "日志没有 pair_id，无法确认 clean/perturbed 是同一任务。",
+        "en": "No pair_id in the log; clean/perturbed cannot be confirmed as the same task."
+      },
+      "paper": "Section 3.3"
+    },
+    {
+      "id": "RO-L2",
+      "level": "warn",
+      "stage": "log",
+      "field": "factor_levels",
+      "when": "count(condition) == 0",
+      "message": {
+        "zh": "日志缺少 condition 标签，无法区分两条件。",
+        "en": "The log has no condition label; the two conditions cannot be separated."
+      }
+    },
+    {
+      "id": "RO-L3",
+      "level": "warn",
+      "stage": "log",
+      "field": "horizon",
+      "when": "count(early_stopped) > 0",
+      "message": {
+        "zh": "出现了提前停止的试次：分母被改变，需按声明规则处理。",
+        "en": "Early-stopped trials appear; the denominator changed and must be handled by the declared rule."
+      },
+      "paper": "Section 3.3"
+    }
+  ],
+  "log": {
+    "episode_fields": {
+      "episode_id": {
+        "type": "string",
+        "required": true,
+        "desc": {
+          "zh": "唯一试次 ID",
+          "en": "Unique trial id"
+        }
+      },
+      "pair_id": {
+        "type": "string",
+        "required": true,
+        "desc": {
+          "zh": "clean/perturbed 配对编号",
+          "en": "Pair id shared by the clean and perturbed trial"
+        }
+      },
+      "condition": {
+        "type": "enum",
+        "required": true,
+        "desc": {
+          "zh": "条件标签",
+          "en": "Condition label"
+        },
+        "values": [
+          "clean",
+          "perturbed"
+        ]
+      },
+      "valid": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "该 episode 是否有效（无效起点才可替换）",
+          "en": "Whether the episode is valid (only invalid starts may be replaced)"
+        }
+      },
+      "success": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "是否达到成功判据",
+          "en": "Whether the success predicate held"
+        }
+      },
+      "failure_reason": {
+        "type": "string",
+        "required": false,
+        "desc": {
+          "zh": "失败原因",
+          "en": "Failure reason"
+        }
+      },
+      "early_stopped": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "是否提前终止",
+          "en": "Stopped early"
+        }
+      },
+      "seed": {
+        "type": "number",
+        "required": false,
+        "desc": {
+          "zh": "随机种子",
+          "en": "Random seed"
+        }
+      }
+    },
+    "counts": {
+      "valid": {
+        "expr": "valid",
+        "desc": {
+          "zh": "有效试次数",
+          "en": "Valid episodes"
+        }
+      },
+      "pair_id": {
+        "expr": "set(pair_id)",
+        "desc": {
+          "zh": "带配对编号的试次数",
+          "en": "Trials carrying a pair id"
+        }
+      },
+      "condition": {
+        "expr": "set(condition)",
+        "desc": {
+          "zh": "带条件标签的试次数",
+          "en": "Trials carrying a condition label"
+        }
+      },
+      "early_stopped": {
+        "expr": "early_stopped",
+        "desc": {
+          "zh": "提前终止的试次数",
+          "en": "Episodes stopped early"
+        }
+      }
+    }
+  }
+}

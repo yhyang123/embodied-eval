@@ -1,0 +1,785 @@
+[
+ {
+  "name": "empty",
+  "plan": {
+   "pattern": {
+    "id": "basic_completion",
+    "version": "1.0.0"
+   },
+   "values": {},
+   "unset": [],
+   "deferred": {},
+   "unset_reasons": {}
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"basic_completion\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{}}",
+  "fingerprint": "1987878d61f2b4636de150e820d13b16c9e2cadad606900992e2ccfca271bbe3"
+ },
+ {
+  "name": "values only",
+  "plan": {
+   "pattern": {
+    "id": "basic_completion",
+    "version": "1.0.0"
+   },
+   "values": {
+    "claim": "机器人能在 X 工位完成单件抓放。",
+    "horizon": 3
+   },
+   "unset": [],
+   "deferred": {},
+   "unset_reasons": {}
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"basic_completion\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{\"claim\":\"机器人能在 X 工位完成单件抓放。\",\"horizon\":3}}",
+  "fingerprint": "ad3fade5fb69398cfb0e19c20ab268e4540b8c4c637dd7043437dea3dde75995"
+ },
+ {
+  "name": "unset with reason",
+  "plan": {
+   "pattern": {
+    "id": "basic_completion",
+    "version": "1.0.0"
+   },
+   "values": {},
+   "unset": [
+    "acceptance",
+    "claim"
+   ],
+   "deferred": {},
+   "unset_reasons": {
+    "claim": "不适用于本任务",
+    "acceptance": "沿用上游口径"
+   }
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"basic_completion\",\"version\":\"1.0.0\"},\"unset\":[\"acceptance\",\"claim\"],\"unset_reasons\":{\"acceptance\":\"沿用上游口径\",\"claim\":\"不适用于本任务\"},\"values\":{}}",
+  "fingerprint": "8b9340fcbfb81629c18266debf14cab20c69924dddda5200c4c999be13a8e168"
+ },
+ {
+  "name": "deferred",
+  "plan": {
+   "pattern": {
+    "id": "basic_completion",
+    "version": "1.0.0"
+   },
+   "values": {},
+   "unset": [],
+   "deferred": {
+    "acceptance": "等基线跑完再定",
+    "denominator": "口径待确认"
+   },
+   "unset_reasons": {}
+  },
+  "canonical": "{\"deferred\":{\"acceptance\":\"等基线跑完再定\",\"denominator\":\"口径待确认\"},\"pattern\":{\"id\":\"basic_completion\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{}}",
+  "fingerprint": "37e4bcf1ceb1a668c9137682cc0f48fa835324f50b8b259e3511e12c9e7d2f5b"
+ },
+ {
+  "name": "mixed",
+  "plan": {
+   "pattern": {
+    "id": "basic_completion",
+    "version": "1.0.0"
+   },
+   "values": {
+    "claim": "a\"b\\c\nline",
+    "pair_rule": [
+     "a",
+     "b"
+    ],
+    "flag": true,
+    "rate": 1.5
+   },
+   "unset": [
+    "acceptance"
+   ],
+   "deferred": {
+    "denominator": "待定"
+   },
+   "unset_reasons": {
+    "acceptance": "n/a here"
+   }
+  },
+  "canonical": "{\"deferred\":{\"denominator\":\"待定\"},\"pattern\":{\"id\":\"basic_completion\",\"version\":\"1.0.0\"},\"unset\":[\"acceptance\"],\"unset_reasons\":{\"acceptance\":\"n/a here\"},\"values\":{\"claim\":\"a\\\"b\\\\c\\nline\",\"flag\":true,\"pair_rule\":[\"a\",\"b\"],\"rate\":1.5}}",
+  "fingerprint": "9704afe554115cb84fbd6de7742aaaa244083cff5a661884bcf5cfbf10dcce5d"
+ },
+ {
+  "name": "deferred key order",
+  "plan": {
+   "pattern": {
+    "id": "basic_completion",
+    "version": "1.0.0"
+   },
+   "values": {},
+   "unset": [],
+   "deferred": {
+    "z": "1",
+    "a": "2",
+    "m": "3"
+   },
+   "unset_reasons": {}
+  },
+  "canonical": "{\"deferred\":{\"a\":\"2\",\"m\":\"3\",\"z\":\"1\"},\"pattern\":{\"id\":\"basic_completion\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{}}",
+  "fingerprint": "b2ea8e010d64d9dcfef7607c8ad1a370caefc802bd52da7dbadb673c0c008dcf"
+ },
+ {
+  "name": "unset sorted",
+  "plan": {
+   "pattern": {
+    "id": "basic_completion",
+    "version": "1.0.0"
+   },
+   "values": {},
+   "unset": [
+    "zz",
+    "aa"
+   ],
+   "deferred": {},
+   "unset_reasons": {
+    "zz": "Z",
+    "aa": "A"
+   }
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"basic_completion\",\"version\":\"1.0.0\"},\"unset\":[\"aa\",\"zz\"],\"unset_reasons\":{\"aa\":\"A\",\"zz\":\"Z\"},\"values\":{}}",
+  "fingerprint": "7a7359765d849280e6bc69f2bc554d6fd3732963975c0e3d3dcaef3a77ba4abd"
+ },
+ {
+  "name": "missing reason -> empty",
+  "plan": {
+   "pattern": {
+    "id": "basic_completion",
+    "version": "1.0.0"
+   },
+   "values": {},
+   "unset": [
+    "claim"
+   ],
+   "deferred": {},
+   "unset_reasons": {}
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"basic_completion\",\"version\":\"1.0.0\"},\"unset\":[\"claim\"],\"unset_reasons\":{\"claim\":\"\"},\"values\":{}}",
+  "fingerprint": "fd24dfd63d2d51c222d0a3b9716c6c27e068bf82cc5283e5ac57b102cd5f87f2"
+ },
+ {
+  "name": "unicode emoji",
+  "plan": {
+   "pattern": {
+    "id": "basic_completion",
+    "version": "1.0.0"
+   },
+   "values": {
+    "claim": "完成率 ≥ 90%，含「引号」与 emoji 🤖"
+   },
+   "unset": [],
+   "deferred": {},
+   "unset_reasons": {}
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"basic_completion\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{\"claim\":\"完成率 ≥ 90%，含「引号」与 emoji 🤖\"}}",
+  "fingerprint": "5dae7964ed8375c6252649a41e64fdcb10e0b71bc628e52dd09be15a06e630a5"
+ },
+ {
+  "name": "numeric shapes",
+  "plan": {
+   "pattern": {
+    "id": "basic_completion",
+    "version": "1.0.0"
+   },
+   "values": {
+    "n": 0,
+    "m": -3,
+    "f": 0.25,
+    "big": 1000000
+   },
+   "unset": [],
+   "deferred": {},
+   "unset_reasons": {}
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"basic_completion\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{\"big\":1000000,\"f\":0.25,\"m\":-3,\"n\":0}}",
+  "fingerprint": "95220b963ca89e4ac746adfaf0f4a4576dc974c5fcb084587362825a0c54d090"
+ },
+ {
+  "name": "pattern basic_completion",
+  "plan": {
+   "kind": "sopstudio/plan",
+   "plan_version": 1,
+   "pattern": {
+    "id": "basic_completion",
+    "version": "1.0.0",
+    "title": {
+     "zh": "短时单目标完成",
+     "en": "Short single-goal completion"
+    },
+    "rules": [
+     {
+      "id": "BC-01",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(success_predicate)"
+     },
+     {
+      "id": "BC-02",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(denominator)"
+     },
+     {
+      "id": "BC-03",
+      "stage": "plan",
+      "level": "warn",
+      "when": "not (\"safety\" in component_reports)"
+     },
+     {
+      "id": "BC-04",
+      "stage": "plan",
+      "level": "warn",
+      "when": "unset(component_reports) or not (\"intervention\" in component_reports)"
+     },
+     {
+      "id": "BC-05",
+      "stage": "plan",
+      "level": "warn",
+      "when": "set(acceptance) and acceptance >= 100"
+     },
+     {
+      "id": "BC-L1",
+      "stage": "log",
+      "level": "error",
+      "when": "count(valid) == 0"
+     },
+     {
+      "id": "BC-L2",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(intervention) > 0 and intervention_policy == \"forbidden\""
+     },
+     {
+      "id": "BC-L3",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(chain_id) > 0"
+     }
+    ]
+   },
+   "note": "fixture",
+   "values": {
+    "claim": "短时单目标完成"
+   },
+   "unset": [],
+   "deferred": {},
+   "locked": null,
+   "history": []
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"basic_completion\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{\"claim\":\"短时单目标完成\"}}",
+  "fingerprint": "862cdf991c561041072e9f25c760e66e70374c3de866ae553ff15ecd31049bef"
+ },
+ {
+  "name": "pattern efficiency_safety",
+  "plan": {
+   "kind": "sopstudio/plan",
+   "plan_version": 1,
+   "pattern": {
+    "id": "efficiency_safety",
+    "version": "1.0.0",
+    "title": {
+     "zh": "完整交付、效率与安全",
+     "en": "Delivery, efficiency and safety"
+    },
+    "rules": [
+     {
+      "id": "ES-01",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(budget_limits)"
+     },
+     {
+      "id": "ES-02",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(intervention_policy)"
+     },
+     {
+      "id": "ES-03",
+      "stage": "plan",
+      "level": "warn",
+      "when": "unset(safety_predicate)"
+     },
+     {
+      "id": "ES-04",
+      "stage": "plan",
+      "level": "warn",
+      "when": "matched_budget == \"per_method\""
+     },
+     {
+      "id": "ES-05",
+      "stage": "plan",
+      "level": "warn",
+      "when": "set(component_reports) and not (\"violations\" in component_reports)"
+     },
+     {
+      "id": "ES-L1",
+      "stage": "log",
+      "level": "error",
+      "when": "count(valid) > 0 and count(over_budget) == 0 and count(timeout) == 0"
+     },
+     {
+      "id": "ES-L2",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(intervention_after_budget) > 0"
+     },
+     {
+      "id": "ES-L3",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(removed_trial) > 0"
+     }
+    ]
+   },
+   "note": "fixture",
+   "values": {
+    "claim": "完整交付、效率与安全"
+   },
+   "unset": [],
+   "deferred": {},
+   "locked": null,
+   "history": []
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"efficiency_safety\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{\"claim\":\"完整交付、效率与安全\"}}",
+  "fingerprint": "640bb88a6959287630faf11fe73a91b2754d234fa39c2debb81d284b084cc183"
+ },
+ {
+  "name": "pattern generalization",
+  "plan": {
+   "kind": "sopstudio/plan",
+   "plan_version": 1,
+   "pattern": {
+    "id": "generalization",
+    "version": "1.0.0",
+    "title": {
+     "zh": "单轴泛化",
+     "en": "Single-axis generalization"
+    },
+    "rules": [
+     {
+      "id": "GE-01",
+      "stage": "plan",
+      "level": "error",
+      "when": "axis == \"combination\" and unset(attribution_note)"
+     },
+     {
+      "id": "GE-02",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(exposure_record)"
+     },
+     {
+      "id": "GE-03",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(adaptation_budget)"
+     },
+     {
+      "id": "GE-04",
+      "stage": "plan",
+      "level": "warn",
+      "when": "unset(component_reports) or not (\"per_axis\" in component_reports)"
+     },
+     {
+      "id": "GE-05",
+      "stage": "plan",
+      "level": "warn",
+      "when": "axis in [\"task\", \"scene\"] and unset(matching_rule)"
+     },
+     {
+      "id": "GE-L1",
+      "stage": "log",
+      "level": "error",
+      "when": "count(unseen) == 0 or count(seen) == 0"
+     },
+     {
+      "id": "GE-L2",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(unseen_exposed) > 0"
+     }
+    ]
+   },
+   "note": "fixture",
+   "values": {
+    "claim": "单轴泛化"
+   },
+   "unset": [],
+   "deferred": {},
+   "locked": null,
+   "history": []
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"generalization\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{\"claim\":\"单轴泛化\"}}",
+  "fingerprint": "9731e43790ed5c5c56e0e5c43f301d081aa119288c232fc53f42881abf8abdce"
+ },
+ {
+  "name": "pattern instruction_grounding",
+  "plan": {
+   "kind": "sopstudio/plan",
+   "plan_version": 1,
+   "pattern": {
+    "id": "instruction_grounding",
+    "version": "1.0.0",
+    "title": {
+     "zh": "指令理解与目标选择",
+     "en": "Instruction grounding"
+    },
+    "rules": [
+     {
+      "id": "IG-01",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(pair_rule)"
+     },
+     {
+      "id": "IG-02",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(first_selection_rule)"
+     },
+     {
+      "id": "IG-03",
+      "stage": "plan",
+      "level": "warn",
+      "when": "side_balance_report != \"yes\""
+     },
+     {
+      "id": "IG-04",
+      "stage": "plan",
+      "level": "warn",
+      "when": "unset(holdout_rule)"
+     },
+     {
+      "id": "IG-05",
+      "stage": "log",
+      "level": "error",
+      "when": "count(pair_id) == 0"
+     },
+     {
+      "id": "IG-06",
+      "stage": "log",
+      "level": "error",
+      "when": "count(odd_pairs) > 0"
+     },
+     {
+      "id": "IG-07",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(missing_side) > 0"
+     }
+    ]
+   },
+   "note": "fixture",
+   "values": {
+    "claim": "指令理解与目标选择"
+   },
+   "unset": [],
+   "deferred": {},
+   "locked": null,
+   "history": []
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"instruction_grounding\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{\"claim\":\"指令理解与目标选择\"}}",
+  "fingerprint": "6cafe332e5fd8c769e3aeebcb45cb1a3d4a7003c6b5c2430fdafa989a3237cd4"
+ },
+ {
+  "name": "pattern long_horizon",
+  "plan": {
+   "kind": "sopstudio/plan",
+   "plan_version": 1,
+   "pattern": {
+    "id": "long_horizon",
+    "version": "1.0.0",
+    "title": {
+     "zh": "长时程连续执行",
+     "en": "Long-horizon chaining"
+    },
+    "rules": [
+     {
+      "id": "LH-01",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(denominator)"
+     },
+     {
+      "id": "LH-02",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(chain_lengths) or len(chain_lengths) == 0"
+     },
+     {
+      "id": "LH-03",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(continuity_rule)"
+     },
+     {
+      "id": "LH-04",
+      "stage": "plan",
+      "level": "warn",
+      "when": "unset(component_reports) or not (\"full_chain\" in component_reports)"
+     },
+     {
+      "id": "LH-05",
+      "stage": "plan",
+      "level": "warn",
+      "when": "set(chain_lengths) and len(chain_lengths) == 1"
+     },
+     {
+      "id": "LH-L1",
+      "stage": "log",
+      "level": "error",
+      "when": "count(missing_chain_id) > 0"
+     },
+     {
+      "id": "LH-L2",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(step_reset) > 0"
+     }
+    ]
+   },
+   "note": "fixture",
+   "values": {
+    "claim": "长时程连续执行"
+   },
+   "unset": [],
+   "deferred": {},
+   "locked": null,
+   "history": []
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"long_horizon\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{\"claim\":\"长时程连续执行\"}}",
+  "fingerprint": "d0289c6309e01790eca813dd0a28938061179d8f75d9daa1187d6af7e6f3196e"
+ },
+ {
+  "name": "pattern recovery",
+  "plan": {
+   "kind": "sopstudio/plan",
+   "plan_version": 1,
+   "pattern": {
+    "id": "recovery",
+    "version": "1.0.0",
+    "title": {
+     "zh": "失败恢复",
+     "en": "Failure recovery"
+    },
+    "rules": [
+     {
+      "id": "RC-01",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(denominator)"
+     },
+     {
+      "id": "RC-02",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(recovery_window)"
+     },
+     {
+      "id": "RC-03",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(injection_design)"
+     },
+     {
+      "id": "RC-04",
+      "stage": "plan",
+      "level": "warn",
+      "when": "control_condition == \"none\""
+     },
+     {
+      "id": "RC-05",
+      "stage": "plan",
+      "level": "warn",
+      "when": "unset(component_reports) or not (\"final_completion\" in component_reports)"
+     },
+     {
+      "id": "RC-06",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(retry_policy)"
+     },
+     {
+      "id": "RC-L1",
+      "stage": "log",
+      "level": "error",
+      "when": "count(injected) == 0"
+     },
+     {
+      "id": "RC-L2",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(natural_failure) > 0 and not (\"natural_failures\" in component_reports)"
+     },
+     {
+      "id": "RC-L3",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(late_injection) > 0"
+     }
+    ]
+   },
+   "note": "fixture",
+   "values": {
+    "claim": "失败恢复"
+   },
+   "unset": [],
+   "deferred": {},
+   "locked": null,
+   "history": []
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"recovery\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{\"claim\":\"失败恢复\"}}",
+  "fingerprint": "2fdd86ad371ce4107dfd17d0b8fe88b88de6a345aaf2641fafed12240cce3bf7"
+ },
+ {
+  "name": "pattern robustness",
+  "plan": {
+   "kind": "sopstudio/plan",
+   "plan_version": 1,
+   "pattern": {
+    "id": "robustness",
+    "version": "1.0.0",
+    "title": {
+     "zh": "单因素鲁棒性",
+     "en": "Single-factor robustness"
+    },
+    "rules": [
+     {
+      "id": "RO-01",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(factor)"
+     },
+     {
+      "id": "RO-02",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(matching_rule)"
+     },
+     {
+      "id": "RO-03",
+      "stage": "plan",
+      "level": "warn",
+      "when": "balance_rule == \"blocked\""
+     },
+     {
+      "id": "RO-04",
+      "stage": "plan",
+      "level": "warn",
+      "when": "drop_definition == \"relative\""
+     },
+     {
+      "id": "RO-05",
+      "stage": "plan",
+      "level": "error",
+      "when": "denominator == \"pooled\""
+     },
+     {
+      "id": "RO-L1",
+      "stage": "log",
+      "level": "error",
+      "when": "count(pair_id) == 0"
+     },
+     {
+      "id": "RO-L2",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(condition) == 0"
+     },
+     {
+      "id": "RO-L3",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(early_stopped) > 0"
+     }
+    ]
+   },
+   "note": "fixture",
+   "values": {
+    "claim": "单因素鲁棒性"
+   },
+   "unset": [],
+   "deferred": {},
+   "locked": null,
+   "history": []
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"robustness\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{\"claim\":\"单因素鲁棒性\"}}",
+  "fingerprint": "70d424248175bfef78931fb6ef085392a28924617ba28de52e7ffc2e055f8252"
+ },
+ {
+  "name": "pattern sim_real",
+  "plan": {
+   "kind": "sopstudio/plan",
+   "plan_version": 1,
+   "pattern": {
+    "id": "sim_real",
+    "version": "1.0.0",
+    "title": {
+     "zh": "仿真到真实迁移",
+     "en": "Sim-to-real transfer"
+    },
+    "rules": [
+     {
+      "id": "SR-01",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(pairing_rule)"
+     },
+     {
+      "id": "SR-02",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(adaptation_budget)"
+     },
+     {
+      "id": "SR-03",
+      "stage": "plan",
+      "level": "error",
+      "when": "unset(success_predicate)"
+     },
+     {
+      "id": "SR-04",
+      "stage": "plan",
+      "level": "warn",
+      "when": "unset(unpaired_handling)"
+     },
+     {
+      "id": "SR-05",
+      "stage": "plan",
+      "level": "warn",
+      "when": "set(denominator) and not (\"对\" in denominator) and not (\"pair\" in denominator)"
+     },
+     {
+      "id": "SR-L1",
+      "stage": "log",
+      "level": "error",
+      "when": "count(unpaired) > 0 and unset(unpaired_handling)"
+     },
+     {
+      "id": "SR-L2",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(retrained) > 0"
+     },
+     {
+      "id": "SR-L3",
+      "stage": "log",
+      "level": "warn",
+      "when": "count(valid) > 0 and count(domain_sim) == 0"
+     }
+    ]
+   },
+   "note": "fixture",
+   "values": {
+    "claim": "仿真到真实迁移"
+   },
+   "unset": [],
+   "deferred": {},
+   "locked": null,
+   "history": []
+  },
+  "canonical": "{\"deferred\":{},\"pattern\":{\"id\":\"sim_real\",\"version\":\"1.0.0\"},\"unset\":[],\"unset_reasons\":{},\"values\":{\"claim\":\"仿真到真实迁移\"}}",
+  "fingerprint": "1efddedf39167ea08d3d7ae9c8f57c762bd71d8c539b8f9211b7b2917d5e219b"
+ }
+]

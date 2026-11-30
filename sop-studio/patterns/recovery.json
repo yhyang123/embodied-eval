@@ -1,0 +1,677 @@
+{
+  "id": "recovery",
+  "version": "1.0.0",
+  "status": "stable",
+  "title": {
+    "zh": "失败恢复",
+    "en": "Failure recovery"
+  },
+  "summary": {
+    "zh": "在预先定义的故障下，机器人能否在恢复窗口内回到任务并完成。只统计真正经历过注入的试次；自然发生的失败单独作为观察报告，不混算。",
+    "en": "After a pre-defined fault, can the policy return to the task and finish inside a recovery window? Only trials that actually received the injection count; naturally occurring failures are reported as a separate observation."
+  },
+  "anchor": "Table 10 row 6; Section 4.1; Appendix B.2",
+  "when_to_use": {
+    "zh": "任务会中断，且“恢复能力”本身是被评估对象，而不是被容许的例外。",
+    "en": "The task gets interrupted and recovery itself is the object of measurement, not a tolerated exception."
+  },
+  "blocks": [
+    {
+      "step": 1,
+      "id": "question",
+      "title": {
+        "zh": "问题与对照",
+        "en": "Question and contrast"
+      },
+      "fields": [
+        {
+          "key": "claim",
+          "label": {
+            "zh": "要支持的结论",
+            "en": "Claim to support"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "例：在指定故障注入下，该检查点能在 10 s 内恢复并完成交付的比例。",
+            "en": "e.g. Under the specified injection, the share of trials that recover within 10 s and complete delivery."
+          },
+          "why": {
+            "zh": "恢复结论要同时含故障类型、窗口和最终完成，缺一个就退化成“没崩”。",
+            "en": "A recovery claim needs the fault type, the window and final completion; drop one and it degrades into \"did not crash\"."
+          },
+          "paper": "Table 10 row 6"
+        },
+        {
+          "key": "hidden_mistake",
+          "label": {
+            "zh": "高分可能掩盖的错误",
+            "en": "What a high score could hide"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "把不同模型自然发生的不同失败混算恢复率，分母和难度都不一致。",
+            "en": "Pooling each model's naturally occurring failures makes both the denominator and the difficulty incomparable."
+          },
+          "why": {
+            "zh": "自然失败的选择偏差会让弱模型只遇到简单失败，从而恢复率反而更高。",
+            "en": "Selection bias means the weaker policy only meets easy failures and can end up with the higher recovery rate."
+          },
+          "paper": "Table 10 row 6; Appendix B.2"
+        },
+        {
+          "key": "injection_design",
+          "label": {
+            "zh": "故障注入设计",
+            "en": "Fault injection design"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "故障在第 3 步中途注入：指令者拿走正在搬运的物体，放在可见但偏离路径的台面。",
+            "en": "Injected mid-step 3: the requester removes the item being carried and places it visible but off-path."
+          },
+          "why": {
+            "zh": "注入必须可重复且同等强度，否则不同试次的恢复难度不同。",
+            "en": "The injection must be repeatable and equally hard, or recovery difficulty varies by trial."
+          },
+          "paper": "Appendix B.2"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "resource",
+      "title": {
+        "zh": "资源与保留集",
+        "en": "Resources and holdouts"
+      },
+      "fields": [
+        {
+          "key": "resource_decision",
+          "label": {
+            "zh": "资源决策",
+            "en": "Reuse, extend, or build"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "reuse",
+              "label": {
+                "zh": "原样复用",
+                "en": "Reuse as published"
+              }
+            },
+            {
+              "value": "extend",
+              "label": {
+                "zh": "扩展（加中断脚本）",
+                "en": "Extend (add an interruption script)"
+              }
+            },
+            {
+              "value": "build",
+              "label": {
+                "zh": "新建",
+                "en": "Build"
+              }
+            }
+          ],
+          "why": {
+            "zh": "公开套件通常没有标准化注入，必须扩展并说明与原版的差异。",
+            "en": "Public suites rarely ship standardized injections; extend and state the difference from the original."
+          },
+          "paper": "Section 4.2"
+        },
+        {
+          "key": "resources",
+          "label": {
+            "zh": "资源与版本",
+            "en": "Resource and version"
+          },
+          "widget": "text",
+          "required": true,
+          "placeholder": {
+            "zh": "例：试点工位 + 中断脚本 v1",
+            "en": "e.g. pilot station plus interruption script v1"
+          },
+          "why": {
+            "zh": "注入脚本本身是资源的一部分，改脚本等于改测试。",
+            "en": "The injection script is part of the resource; changing it changes the test."
+          }
+        },
+        {
+          "key": "control_condition",
+          "label": {
+            "zh": "无故障对照",
+            "en": "No-fault control"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "included",
+              "label": {
+                "zh": "包含（同一任务不注入）",
+                "en": "Included (same task, no injection)"
+              }
+            },
+            {
+              "value": "none",
+              "label": {
+                "zh": "不包含",
+                "en": "None"
+              }
+            }
+          ],
+          "why": {
+            "zh": "没有对照，就看不出恢复成本——恢复率低可能只是任务本身难。",
+            "en": "Without a control you cannot see the cost of recovery; a low rate may just be a hard task."
+          },
+          "paper": "Appendix B.2"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "execution",
+      "title": {
+        "zh": "执行与单次判定",
+        "en": "Execution and trial scoring"
+      },
+      "fields": [
+        {
+          "key": "recovery_window",
+          "label": {
+            "zh": "恢复窗口",
+            "en": "Recovery window"
+          },
+          "widget": "text",
+          "required": true,
+          "default_hint": {
+            "zh": "10 s，从故障注入时刻起算",
+            "en": "10 s from the injection moment"
+          },
+          "why": {
+            "zh": "窗口从何时起算，直接改变恢复率；必须写在计划里。",
+            "en": "When the window starts changes the recovery rate; put it in the plan."
+          },
+          "paper": "Appendix B.2"
+        },
+        {
+          "key": "retry_policy",
+          "label": {
+            "zh": "重试与人工干预",
+            "en": "Retries and human intervention"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "允许无限重试，不允许人工；任何人工协助使该次恢复记为失败并单独报告。",
+            "en": "Unlimited retries, no human help; any assistance marks recovery failed and is reported apart."
+          },
+          "why": {
+            "zh": "论文要求把人工接管从恢复结果里分出来，否则“恢复成功”里混了人。",
+            "en": "The paper requires intervention to be separated from recovery, or \"recovered\" includes a human."
+          },
+          "paper": "Appendix B.2"
+        },
+        {
+          "key": "success_predicate",
+          "label": {
+            "zh": "恢复判定",
+            "en": "Recovery predicate"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "在窗口内重新抓住被拿走的物体并继续；最终仍需完成交付才记完整成功。",
+            "en": "Re-secure the removed item inside the window and continue; full delivery is still required for complete success."
+          },
+          "why": {
+            "zh": "“回到任务”与“完成交付”是两个不同事件，合成一个会抬高分数。",
+            "en": "\"Back on task\" and \"delivered\" are different events; merging them inflates the score."
+          },
+          "paper": "Appendix B.2 trial outcomes"
+        },
+        {
+          "key": "reset_rule",
+          "label": {
+            "zh": "重置规则",
+            "en": "Reset rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "每个注入试次独立 reset；同一初始布局",
+            "en": "Independent reset per injected trial; the same initial layout"
+          },
+          "why": {
+            "zh": "注入试次共享状态会让后来的试次继承前一次的中断。",
+            "en": "Shared state lets a later trial inherit an earlier interruption."
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "metrics",
+      "title": {
+        "zh": "指标与验收",
+        "en": "Metrics and acceptance"
+      },
+      "fields": [
+        {
+          "key": "denominator",
+          "label": {
+            "zh": "分母",
+            "en": "Denominator"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "实际经历注入并获得恢复机会的试次；自然失败不进入该分母。",
+            "en": "Trials that actually received the injection and a recovery opportunity; natural failures stay out."
+          },
+          "why": {
+            "zh": "这是论文最强调的一条：分母必须是“有过机会”的试次。",
+            "en": "This is the paper's strongest requirement: the denominator must be trials that had the opportunity."
+          },
+          "paper": "Table 10 row 6"
+        },
+        {
+          "key": "component_reports",
+          "label": {
+            "zh": "分开报告的成分",
+            "en": "Components reported separately"
+          },
+          "widget": "multi",
+          "required": true,
+          "options": [
+            {
+              "value": "recovery_success",
+              "label": {
+                "zh": "恢复成功",
+                "en": "Recovery success"
+              }
+            },
+            {
+              "value": "recovery_time",
+              "label": {
+                "zh": "恢复耗时",
+                "en": "Recovery time"
+              }
+            },
+            {
+              "value": "final_completion",
+              "label": {
+                "zh": "最终完整交付",
+                "en": "Final completion"
+              }
+            },
+            {
+              "value": "intervention",
+              "label": {
+                "zh": "人工介入",
+                "en": "Intervention"
+              }
+            },
+            {
+              "value": "natural_failures",
+              "label": {
+                "zh": "自然失败（单独观察）",
+                "en": "Natural failures (separate observation)"
+              }
+            }
+          ],
+          "why": {
+            "zh": "五项含义不同，任何合并都会让读者无法判断是哪一环出了问题。",
+            "en": "The five mean different things; any merge hides which link failed."
+          },
+          "paper": "Appendix B.2"
+        },
+        {
+          "key": "acceptance",
+          "label": {
+            "zh": "恢复成功率阈值",
+            "en": "Recovery-success threshold"
+          },
+          "widget": "number",
+          "unit": "%",
+          "required": true,
+          "why": {
+            "zh": "阈值应低于无故障成功率，否则等于要求恢复无损。",
+            "en": "Keep it below the no-fault rate, or you are demanding lossless recovery."
+          }
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "lock",
+      "title": {
+        "zh": "检查与锁定",
+        "en": "Check and lock"
+      },
+      "fields": [
+        {
+          "key": "dry_run",
+          "label": {
+            "zh": "锁定前的干跑",
+            "en": "Dry run before locking"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "用脚本策略确认注入确实发生、时间戳正确、未注入的试次没有被计进恢复分母。",
+            "en": "Use a scripted policy to confirm the injection happened, the timestamp is right, and uninjected trials are excluded from the recovery denominator."
+          },
+          "why": {
+            "zh": "注入没生效却在算恢复率，是最隐蔽的一类错误。",
+            "en": "Computing recovery on trials where the injection never fired is the quietest kind of error."
+          },
+          "paper": "Section 4.3"
+        },
+        {
+          "key": "replacement_rule",
+          "label": {
+            "zh": "排除与替换",
+            "en": "Exclusion and replacement"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "只在注入未生效或初始状态无效时替换；恢复失败不替换。",
+            "en": "Replace only when the injection did not fire or the start was invalid; never replace a recovery failure."
+          },
+          "why": {
+            "zh": "替换恢复失败会直接把最难的情况删掉。",
+            "en": "Replacing recovery failures deletes exactly the hardest cases."
+          }
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "recovery_success",
+      "label": {
+        "zh": "恢复成功率",
+        "en": "Recovery success"
+      },
+      "kind": "mean_bool",
+      "where": "valid and injected and recovery_success",
+      "denom": "valid and injected",
+      "unit": "%"
+    },
+    {
+      "id": "recovery_time",
+      "label": {
+        "zh": "恢复耗时中位数",
+        "en": "Median recovery time"
+      },
+      "kind": "median_value",
+      "field": "recovery_time_s",
+      "where": "valid and injected",
+      "unit": "s"
+    },
+    {
+      "id": "final_completion",
+      "label": {
+        "zh": "最终完整交付率",
+        "en": "Final completion"
+      },
+      "kind": "mean_bool",
+      "where": "valid and injected and success",
+      "denom": "valid and injected",
+      "unit": "%"
+    },
+    {
+      "id": "intervention_in_injected",
+      "label": {
+        "zh": "注入试次中的人工介入率",
+        "en": "Intervention among injected trials"
+      },
+      "kind": "mean_bool",
+      "where": "valid and injected and intervention",
+      "denom": "valid and injected",
+      "unit": "%"
+    }
+  ],
+  "rules": [
+    {
+      "id": "RC-01",
+      "level": "error",
+      "stage": "plan",
+      "field": "denominator",
+      "when": "unset(denominator)",
+      "message": {
+        "zh": "恢复分母未写清：自然失败会被混入。",
+        "en": "The recovery denominator is unstated; natural failures will leak in."
+      },
+      "why": {
+        "zh": "论文把混算自然失败列为该模式的首要失败。",
+        "en": "The paper names pooling natural failures as this pattern's main failure."
+      },
+      "paper": "Table 10 row 6"
+    },
+    {
+      "id": "RC-02",
+      "level": "error",
+      "stage": "plan",
+      "field": "recovery_window",
+      "when": "unset(recovery_window)",
+      "message": {
+        "zh": "恢复窗口未声明。",
+        "en": "Recovery window not declared."
+      }
+    },
+    {
+      "id": "RC-03",
+      "level": "error",
+      "stage": "plan",
+      "field": "injection_design",
+      "when": "unset(injection_design)",
+      "message": {
+        "zh": "故障注入设计未写：不同试次的难度会不一致。",
+        "en": "No injection design; difficulty will vary across trials."
+      }
+    },
+    {
+      "id": "RC-04",
+      "level": "warn",
+      "stage": "plan",
+      "field": "control_condition",
+      "when": "control_condition == \"none\"",
+      "message": {
+        "zh": "没有无故障对照，恢复成本无法与任务难度分开。",
+        "en": "No no-fault control; recovery cost cannot be separated from task difficulty."
+      },
+      "paper": "Appendix B.2"
+    },
+    {
+      "id": "RC-05",
+      "level": "warn",
+      "stage": "plan",
+      "field": "component_reports",
+      "when": "unset(component_reports) or not (\"final_completion\" in component_reports)",
+      "message": {
+        "zh": "未单列最终交付：恢复成功的试次仍可能没有交付。",
+        "en": "Final completion is not separate; a recovered trial may still not deliver."
+      }
+    },
+    {
+      "id": "RC-06",
+      "level": "error",
+      "stage": "plan",
+      "field": "retry_policy",
+      "when": "unset(retry_policy)",
+      "message": {
+        "zh": "重试与人工规则未声明。",
+        "en": "Retry and intervention rules are undeclared."
+      }
+    },
+    {
+      "id": "RC-L1",
+      "level": "error",
+      "stage": "log",
+      "field": "injection_design",
+      "when": "count(injected) == 0",
+      "message": {
+        "zh": "日志中没有注入试次：恢复率无分母。",
+        "en": "No injected trials in the log; recovery has no denominator."
+      },
+      "paper": "Table 10 row 6"
+    },
+    {
+      "id": "RC-L2",
+      "level": "warn",
+      "stage": "log",
+      "field": "denominator",
+      "when": "count(natural_failure) > 0 and not (\"natural_failures\" in component_reports)",
+      "message": {
+        "zh": "日志里有自然失败，但计划没有把自然失败单列：它们必须与注入恢复分开统计。",
+        "en": "The log has natural failures but the plan does not report them separately; they must not merge with injected recovery."
+      },
+      "paper": "Appendix B.2",
+      "why": {
+        "zh": "自然失败的难度与注入失败不同，混算会把恢复率变成两种机制的加权平均。",
+        "en": "Natural and injected failures differ in difficulty; pooling them turns recovery into a weighted average of two mechanisms."
+      }
+    },
+    {
+      "id": "RC-L3",
+      "level": "warn",
+      "stage": "log",
+      "field": "injection_design",
+      "when": "count(late_injection) > 0",
+      "message": {
+        "zh": "有注入发生在声明步骤之后：该试次的恢复难度已经改变。",
+        "en": "Some injections happened after the declared step; recovery difficulty changed."
+      }
+    }
+  ],
+  "log": {
+    "episode_fields": {
+      "episode_id": {
+        "type": "string",
+        "required": true,
+        "desc": {
+          "zh": "唯一试次 ID",
+          "en": "Unique trial id"
+        }
+      },
+      "valid": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "该 episode 是否有效（无效起点才可替换）",
+          "en": "Whether the episode is valid (only invalid starts may be replaced)"
+        }
+      },
+      "injected": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "该试次是否经历了脚本化故障注入",
+          "en": "Whether this trial received the scripted injection"
+        }
+      },
+      "recovery_success": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "恢复窗口内是否重新达到任务要求",
+          "en": "Whether the task requirement was re-met inside the window"
+        }
+      },
+      "recovery_time_s": {
+        "type": "number",
+        "required": false,
+        "desc": {
+          "zh": "从注入到重新达标的秒数",
+          "en": "Seconds from injection to re-meeting the requirement"
+        }
+      },
+      "success": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "最终是否完整交付",
+          "en": "Whether the task was finally delivered"
+        }
+      },
+      "intervention": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "是否发生人工接管",
+          "en": "Human intervention occurred"
+        }
+      },
+      "natural_failure": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "是否发生非注入的自然失败",
+          "en": "An unplanned failure occurred"
+        }
+      },
+      "late_injection": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "注入是否晚于声明的触发条件",
+          "en": "Injection happened later than the declared trigger"
+        }
+      },
+      "failure_reason": {
+        "type": "string",
+        "required": false,
+        "desc": {
+          "zh": "失败原因",
+          "en": "Failure reason"
+        }
+      }
+    },
+    "counts": {
+      "valid": {
+        "expr": "valid",
+        "desc": {
+          "zh": "有效试次数",
+          "en": "Valid episodes"
+        }
+      },
+      "injected": {
+        "expr": "injected",
+        "desc": {
+          "zh": "经历故障注入的试次数（分母）",
+          "en": "Trials that received an injection (the denominator)"
+        }
+      },
+      "natural_failure": {
+        "expr": "natural_failure",
+        "desc": {
+          "zh": "自然失败的试次数",
+          "en": "Trials with an unplanned failure"
+        }
+      },
+      "late_injection": {
+        "expr": "late_injection",
+        "desc": {
+          "zh": "触发时机错误的注入次数",
+          "en": "Injections fired at the wrong moment"
+        }
+      },
+      "intervention": {
+        "expr": "intervention",
+        "desc": {
+          "zh": "注入试次中的人工接管次数",
+          "en": "Interventions among injected trials"
+        }
+      }
+    }
+  }
+}

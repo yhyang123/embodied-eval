@@ -1,0 +1,636 @@
+{
+  "id": "generalization",
+  "version": "1.0.0",
+  "status": "stable",
+  "title": {
+    "zh": "单轴泛化",
+    "en": "Single-axis generalization"
+  },
+  "summary": {
+    "zh": "一次只留出一个轴（物体、位置、任务、场景或组合），用匹配的 seen/unseen 任务测差距。多个未见因素同时变化时，结果不能归因于某一个能力。",
+    "en": "Hold out exactly one axis (object, position, task, scene, or combination) and compare matched seen/unseen tasks. When several unseen factors move together the result belongs to none of them."
+  },
+  "anchor": "Table 10 row 3; Section 4.2; Section 2.7",
+  "when_to_use": {
+    "zh": "要回答“换到没见过的 X 还会不会”，且训练暴露和适配预算需要写清。",
+    "en": "When the question is \"does it still work on unseen X\", and training exposure plus adaptation budget must be on the record."
+  },
+  "blocks": [
+    {
+      "step": 1,
+      "id": "question",
+      "title": {
+        "zh": "问题与对照",
+        "en": "Question and contrast"
+      },
+      "fields": [
+        {
+          "key": "claim",
+          "label": {
+            "zh": "要支持的结论",
+            "en": "Claim to support"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "例：在未见物体轴上，该检查点与 seen 任务的差距小于 X。",
+            "en": "e.g. On the unseen-object axis the gap to seen tasks is below X."
+          },
+          "why": {
+            "zh": "泛化结论必须带轴和幅度，否则只是形容词。",
+            "en": "A generalization claim needs an axis and a magnitude or it is only an adjective."
+          },
+          "paper": "Section 4.1"
+        },
+        {
+          "key": "axis",
+          "label": {
+            "zh": "留出的轴（只选一个）",
+            "en": "Held-out axis (exactly one)"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "object",
+              "label": {
+                "zh": "物体",
+                "en": "Object"
+              }
+            },
+            {
+              "value": "position",
+              "label": {
+                "zh": "位置",
+                "en": "Position"
+              }
+            },
+            {
+              "value": "task",
+              "label": {
+                "zh": "任务",
+                "en": "Task"
+              }
+            },
+            {
+              "value": "scene",
+              "label": {
+                "zh": "场景",
+                "en": "Scene"
+              }
+            },
+            {
+              "value": "combination",
+              "label": {
+                "zh": "组合（需说明如何归因）",
+                "en": "Combination (state how it is attributed)"
+              }
+            }
+          ],
+          "why": {
+            "zh": "轴选定后，其他因素在 seen/unseen 两侧必须匹配。",
+            "en": "Once the axis is chosen, everything else must be matched across seen and unseen."
+          },
+          "paper": "Table 10 row 3"
+        },
+        {
+          "key": "attribution_note",
+          "label": {
+            "zh": "组合轴的归因说明",
+            "en": "Attribution note for a combination axis"
+          },
+          "widget": "textarea",
+          "required": false,
+          "placeholder": {
+            "zh": "只选了组合轴时填写：结果归给哪个能力，为什么。",
+            "en": "Only when the combination axis is chosen: which capability the result is attributed to, and why."
+          },
+          "why": {
+            "zh": "组合轴本身不产生结论；不写归因，读者只能把它当成一个混合数字。",
+            "en": "A combination axis produces no conclusion by itself; without a note it is only a blended number."
+          },
+          "paper": "Table 10 row 3"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "resource",
+      "title": {
+        "zh": "资源与保留集",
+        "en": "Resources and holdouts"
+      },
+      "fields": [
+        {
+          "key": "resource_decision",
+          "label": {
+            "zh": "资源决策",
+            "en": "Reuse, extend, or build"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "reuse",
+              "label": {
+                "zh": "原样复用（套件自带 split）",
+                "en": "Reuse (suite ships splits)"
+              }
+            },
+            {
+              "value": "extend",
+              "label": {
+                "zh": "扩展（在已有 split 上加轴）",
+                "en": "Extend (add the axis to existing splits)"
+              }
+            },
+            {
+              "value": "build",
+              "label": {
+                "zh": "新建",
+                "en": "Build"
+              }
+            }
+          ],
+          "why": {
+            "zh": "套件自带 split 但未说明去重时，仍需要扩展去重与暴露记录。",
+            "en": "A shipped split without dedup still needs extension for dedup and exposure records."
+          },
+          "paper": "Section 4.2"
+        },
+        {
+          "key": "resources",
+          "label": {
+            "zh": "资源与版本",
+            "en": "Resource and version"
+          },
+          "widget": "text",
+          "required": true,
+          "placeholder": {
+            "zh": "例：LIBERO 原始 transfer split，固定 commit",
+            "en": "e.g. LIBERO's original transfer split at a pinned commit"
+          },
+          "why": {
+            "zh": "LRU 流速与场景漂移都会改变 unseen 的含义。",
+            "en": "Rates and scene drift both change what unseen means."
+          }
+        },
+        {
+          "key": "exposure_record",
+          "label": {
+            "zh": "训练暴露记录",
+            "en": "Training exposure record"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "训练/适配阶段看过的任务、物体、场景；未知记为 unknown",
+            "en": "Tasks, objects and scenes seen during training or adaptation; unknown stays unknown"
+          },
+          "why": {
+            "zh": "没有暴露记录，unseen 只是名字上的 unseen。",
+            "en": "Without an exposure record, unseen is unseen in name only."
+          },
+          "paper": "Section 4.2"
+        },
+        {
+          "key": "adaptation_budget",
+          "label": {
+            "zh": "适配预算",
+            "en": "Adaptation budget"
+          },
+          "widget": "text",
+          "required": true,
+          "placeholder": {
+            "zh": "例：零样本；或允许 20 条演示、不更新权重",
+            "en": "e.g. Zero-shot; or 20 demos permitted with no weight update"
+          },
+          "why": {
+            "zh": "允许在目标域上调参时，泛化差距会被适配吃掉，必须声明。",
+            "en": "If target-domain tuning is allowed, adaptation absorbs the gap; declare it."
+          },
+          "paper": "Section 4.2"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "execution",
+      "title": {
+        "zh": "执行与单次判定",
+        "en": "Execution and trial scoring"
+      },
+      "fields": [
+        {
+          "key": "reset_rule",
+          "label": {
+            "zh": "重置规则",
+            "en": "Reset rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "每条 episode 独立 reset；seen 与 unseen 使用相同初始状态分布。",
+            "en": "Independent reset per episode; the same initial-state distribution for seen and unseen."
+          },
+          "why": {
+            "zh": "初始状态分布不同时，差距里混进了难度差。",
+            "en": "Unequal start distributions fold a difficulty difference into the gap."
+          },
+          "paper": "Section 3.2"
+        },
+        {
+          "key": "horizon",
+          "label": {
+            "zh": "时限与停止条件",
+            "en": "Horizon and stop condition"
+          },
+          "widget": "text",
+          "required": true,
+          "default_hint": {
+            "zh": "两侧使用同一时限",
+            "en": "The same horizon on both sides"
+          },
+          "why": {
+            "zh": "时限不同，seen/unseen 不可比。",
+            "en": "Different horizons make the two sides incomparable."
+          }
+        },
+        {
+          "key": "success_predicate",
+          "label": {
+            "zh": "成功判据",
+            "en": "Success predicate"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "与 seen 任务同一目标状态判据",
+            "en": "The same goal-state predicate as the seen tasks"
+          },
+          "why": {
+            "zh": "判据变化会把泛化差距变成评分口径差。",
+            "en": "A changed predicate turns the gap into a scoring difference."
+          }
+        },
+        {
+          "key": "matching_rule",
+          "label": {
+            "zh": "匹配规则",
+            "en": "Matching rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "每个 unseen 任务配一个同类 seen 任务，指令结构与难度尽量一致。",
+            "en": "Each unseen task pairs with a seen task of the same kind, with comparable instruction and difficulty."
+          },
+          "why": {
+            "zh": "没有配对的 seen 基线，差距无法计算。",
+            "en": "Without a matched seen baseline there is no gap to compute."
+          },
+          "paper": "Table 10 row 3"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "metrics",
+      "title": {
+        "zh": "指标与验收",
+        "en": "Metrics and acceptance"
+      },
+      "fields": [
+        {
+          "key": "denominator",
+          "label": {
+            "zh": "分母",
+            "en": "Denominator"
+          },
+          "widget": "text",
+          "required": true,
+          "default_hint": {
+            "zh": "分别除以 seen 与 unseen 的有效试次数",
+            "en": "Over valid trials in seen and unseen separately"
+          },
+          "why": {
+            "zh": "合并分母会把两个不同条件压成一个数。",
+            "en": "A pooled denominator collapses two conditions into one number."
+          }
+        },
+        {
+          "key": "component_reports",
+          "label": {
+            "zh": "分开报告的成分",
+            "en": "Components reported separately"
+          },
+          "widget": "multi",
+          "required": true,
+          "options": [
+            {
+              "value": "per_axis",
+              "label": {
+                "zh": "每个轴的结果",
+                "en": "Per-axis results"
+              }
+            },
+            {
+              "value": "gap",
+              "label": {
+                "zh": "泛化差距",
+                "en": "Generalization gap"
+              }
+            },
+            {
+              "value": "adaptation",
+              "label": {
+                "zh": "适配数据量与更新方式",
+                "en": "Adaptation volume and update mode"
+              }
+            }
+          ],
+          "why": {
+            "zh": "论文要求分轴报告；把组合轴结果说成单轴泛化是常见误读。",
+            "en": "The paper requires per-axis reporting; reading a combination-axis result as single-axis is a common misread."
+          },
+          "paper": "Table 10 row 3"
+        },
+        {
+          "key": "acceptance",
+          "label": {
+            "zh": "最大可接受差距",
+            "en": "Maximum acceptable gap"
+          },
+          "widget": "number",
+          "unit": "pp",
+          "required": true,
+          "why": {
+            "zh": "差距阈值必须预先声明，且两侧样本量要够支撑它。",
+            "en": "The gap threshold must be declared and the samples must be large enough to support it."
+          }
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "lock",
+      "title": {
+        "zh": "检查与锁定",
+        "en": "Check and lock"
+      },
+      "fields": [
+        {
+          "key": "dry_run",
+          "label": {
+            "zh": "锁定前的干跑",
+            "en": "Dry run before locking"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "确认 split 清单与训练集去重，且评估脚本读的是声明的那一份。",
+            "en": "Confirm the split list is deduplicated against training and that the evaluation script reads that list."
+          },
+          "why": {
+            "zh": "split 泄漏通常发生在脚本读错文件，而不是设计错。",
+            "en": "Split leakage usually happens because the script reads the wrong file, not because the design was wrong."
+          },
+          "paper": "Section 4.3"
+        },
+        {
+          "key": "replacement_rule",
+          "label": {
+            "zh": "排除与替换",
+            "en": "Exclusion and replacement"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "只替换无效起点；两侧用同一规则。",
+            "en": "Replace invalid starts only, with the same rule on both sides."
+          },
+          "why": {
+            "zh": "只替换一侧会系统性改变差距。",
+            "en": "Replacing on one side only shifts the gap systematically."
+          }
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "seen_success",
+      "label": {
+        "zh": "seen 成功率",
+        "en": "Seen success"
+      },
+      "kind": "mean_bool",
+      "where": "valid and split == \"seen\" and success",
+      "denom": "valid and split == \"seen\"",
+      "unit": "%"
+    },
+    {
+      "id": "unseen_success",
+      "label": {
+        "zh": "unseen 成功率",
+        "en": "Unseen success"
+      },
+      "kind": "mean_bool",
+      "where": "valid and split == \"unseen\" and success",
+      "denom": "valid and split == \"unseen\"",
+      "unit": "%"
+    },
+    {
+      "id": "gap",
+      "label": {
+        "zh": "泛化差距",
+        "en": "Generalization gap"
+      },
+      "kind": "difference",
+      "left": "seen_success",
+      "right": "unseen_success",
+      "unit": "pp"
+    }
+  ],
+  "rules": [
+    {
+      "id": "GE-01",
+      "level": "error",
+      "stage": "plan",
+      "field": "axis",
+      "when": "axis == \"combination\" and unset(attribution_note)",
+      "message": {
+        "zh": "选了组合轴，但没有写如何归因；组合结果不能当单轴泛化。",
+        "en": "Combination axis selected without an attribution note; a combined result is not single-axis generalization."
+      },
+      "why": {
+        "zh": "论文把“同时更换物体、场景、语言和任务组合却归因于某一个能力”列为该模式的首要失败。",
+        "en": "The paper names attributing a multi-factor change to one capability as this pattern's main failure."
+      },
+      "paper": "Table 10 row 3"
+    },
+    {
+      "id": "GE-02",
+      "level": "error",
+      "stage": "plan",
+      "field": "exposure_record",
+      "when": "unset(exposure_record)",
+      "message": {
+        "zh": "没有训练暴露记录：unseen 无法核实。",
+        "en": "No exposure record: unseen cannot be verified."
+      }
+    },
+    {
+      "id": "GE-03",
+      "level": "error",
+      "stage": "plan",
+      "field": "adaptation_budget",
+      "when": "unset(adaptation_budget)",
+      "message": {
+        "zh": "适配预算未声明：允许调参时差距会被适配吸收。",
+        "en": "Adaptation budget undeclared; tuning absorbs the gap."
+      },
+      "paper": "Section 4.2"
+    },
+    {
+      "id": "GE-04",
+      "level": "warn",
+      "stage": "plan",
+      "field": "component_reports",
+      "when": "unset(component_reports) or not (\"per_axis\" in component_reports)",
+      "message": {
+        "zh": "未按轴分开报告，合并数字无法定位短板。",
+        "en": "No per-axis reporting; a pooled number cannot locate the weakness."
+      }
+    },
+    {
+      "id": "GE-05",
+      "level": "warn",
+      "stage": "plan",
+      "field": "axis",
+      "when": "axis in [\"task\", \"scene\"] and unset(matching_rule)",
+      "message": {
+        "zh": "任务或场景轴最容易连带改变难度，需要匹配规则。",
+        "en": "Task and scene axes most easily change difficulty; a matching rule is needed."
+      }
+    },
+    {
+      "id": "GE-L1",
+      "level": "error",
+      "stage": "log",
+      "field": "axis",
+      "when": "count(unseen) == 0 or count(seen) == 0",
+      "message": {
+        "zh": "日志里缺一侧（seen 或 unseen），差距无法计算。",
+        "en": "One side is missing from the log; the gap cannot be computed."
+      },
+      "paper": "Table 10 row 3"
+    },
+    {
+      "id": "GE-L2",
+      "level": "warn",
+      "stage": "log",
+      "field": "exposure_record",
+      "when": "count(unseen_exposed) > 0",
+      "message": {
+        "zh": "有 unseen 试次的资源在训练中出现过：这不再是泛化测量。",
+        "en": "Some unseen trials used resources that appeared in training; this is no longer a generalization measurement."
+      },
+      "paper": "Section 4.3"
+    }
+  ],
+  "log": {
+    "episode_fields": {
+      "episode_id": {
+        "type": "string",
+        "required": true,
+        "desc": {
+          "zh": "唯一试次 ID",
+          "en": "Unique trial id"
+        }
+      },
+      "task_id": {
+        "type": "string",
+        "required": true,
+        "desc": {
+          "zh": "任务/物品对 ID",
+          "en": "Task or item-pair id"
+        }
+      },
+      "split": {
+        "type": "enum",
+        "required": true,
+        "desc": {
+          "zh": "该试次属于 seen 还是 unseen",
+          "en": "Whether the trial belongs to seen or unseen"
+        },
+        "values": [
+          "seen",
+          "unseen"
+        ]
+      },
+      "valid": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "该 episode 是否有效（无效起点才可替换）",
+          "en": "Whether the episode is valid (only invalid starts may be replaced)"
+        }
+      },
+      "success": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "是否达到成功判据",
+          "en": "Whether the success predicate held"
+        }
+      },
+      "exposed": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "该 unseen 试次是否实际出现在训练/适配中",
+          "en": "Whether this unseen trial actually appeared in training or adaptation"
+        }
+      },
+      "failure_reason": {
+        "type": "string",
+        "required": false,
+        "desc": {
+          "zh": "失败原因",
+          "en": "Failure reason"
+        }
+      }
+    },
+    "counts": {
+      "valid": {
+        "expr": "valid",
+        "desc": {
+          "zh": "有效试次数",
+          "en": "Valid episodes"
+        }
+      },
+      "seen": {
+        "expr": "split == \"seen\"",
+        "desc": {
+          "zh": "seen 试次数",
+          "en": "Seen trials"
+        }
+      },
+      "unseen": {
+        "expr": "split == \"unseen\"",
+        "desc": {
+          "zh": "unseen 试次数",
+          "en": "Unseen trials"
+        }
+      },
+      "unseen_exposed": {
+        "expr": "split == \"unseen\" and exposed",
+        "desc": {
+          "zh": "被暴露过的 unseen 试次数（>0 则 unseen 不再成立）",
+          "en": "Unseen trials that were exposed (non-zero voids the unseen claim)"
+        }
+      }
+    }
+  }
+}

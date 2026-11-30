@@ -1,0 +1,637 @@
+{
+  "id": "basic_completion",
+  "version": "1.0.0",
+  "status": "stable",
+  "title": {
+    "zh": "短时单目标完成",
+    "en": "Short single-goal completion"
+  },
+  "summary": {
+    "zh": "在目标明确、时限固定的情况下，机器人能否完成一次基本操作。用于确认一个检查点是否可用，而不是诊断具体能力短板。",
+    "en": "Under one clear goal and a fixed horizon, can the policy complete a single operation? A usability screen, not a capability diagnosis."
+  },
+  "anchor": "Table 10 row 1; Section 3.2 (independent resets vs. chain trials); Section 4.2",
+  "when_to_use": {
+    "zh": "目标是首次筛选：这套任务和这个检查点能不能跑通、完成率大概在什么水平。",
+    "en": "First screen: does this checkpoint clear this task suite at all, and roughly at what rate?"
+  },
+  "blocks": [
+    {
+      "step": 1,
+      "id": "question",
+      "title": {
+        "zh": "问题与对照",
+        "en": "Question and contrast"
+      },
+      "fields": [
+        {
+          "key": "claim",
+          "label": {
+            "zh": "这次评测要支持的结论",
+            "en": "Claim the evaluation must support"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "例：该检查点可以在 X 工位上完成单件抓放。",
+            "en": "e.g. This checkpoint can complete a single pick-and-place at station X."
+          },
+          "why": {
+            "zh": "没有结论，后面的任务和指标就没有判据；结论越具体，越不容易事后改口径。",
+            "en": "Without a claim there is no criterion for the task set or the metric, and the bar drifts after the fact."
+          },
+          "paper": "Section 4.1"
+        },
+        {
+          "key": "hidden_mistake",
+          "label": {
+            "zh": "高分可能掩盖的错误",
+            "en": "What a high score could hide"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "例：把抓到、放到附近或人工帮助完成都算成功。",
+            "en": "e.g. Counting a nearby placement or a human-assisted finish as success."
+          },
+          "why": {
+            "zh": "这一步决定成功判据要写多细；写不出掩盖方式，通常说明判据还太松。",
+            "en": "This decides how strict the success predicate must be. If you cannot name the shortcut, the predicate is probably too loose."
+          },
+          "paper": "Section 4.1; Table 10 row 1"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "resource",
+      "title": {
+        "zh": "资源与保留集",
+        "en": "Resources and holdouts"
+      },
+      "fields": [
+        {
+          "key": "resource_decision",
+          "label": {
+            "zh": "资源决策",
+            "en": "Reuse, extend, or build"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "reuse",
+              "label": {
+                "zh": "原样复用",
+                "en": "Reuse as published"
+              }
+            },
+            {
+              "value": "extend",
+              "label": {
+                "zh": "在已有资源上扩展",
+                "en": "Extend an existing resource"
+              }
+            },
+            {
+              "value": "build",
+              "label": {
+                "zh": "新建测试",
+                "en": "Build a new test"
+              }
+            }
+          ],
+          "why": {
+            "zh": "只有任务、设置和输出都够用时才原样复用；缺一个观测就应扩展或新建，而不是事后解释。",
+            "en": "Reuse only when tasks, settings and outputs all suffice. If one observation is missing, extend or build instead of explaining it away later."
+          },
+          "paper": "Section 4.2"
+        },
+        {
+          "key": "resources",
+          "label": {
+            "zh": "资源与版本",
+            "en": "Resource and version"
+          },
+          "widget": "text",
+          "required": true,
+          "placeholder": {
+            "zh": "例：LIBERO 固定 commit 或本地工位 + 任务清单",
+            "en": "e.g. LIBERO at a pinned commit, or a local station plus task list"
+          },
+          "why": {
+            "zh": "版本可变时，同一套任务在两个时间点不是同一个测试。",
+            "en": "When the version floats, the same task names are not the same test at two points in time."
+          },
+          "paper": "Table 9 step 2"
+        },
+        {
+          "key": "holdout_rule",
+          "label": {
+            "zh": "保留集",
+            "en": "Holdouts"
+          },
+          "widget": "textarea",
+          "required": false,
+          "placeholder": {
+            "zh": "本能力通常不需要保留集；如需要，写清保留什么、何时保留。",
+            "en": "Usually none for this capability. If needed, state what is held out and when."
+          },
+          "why": {
+            "zh": "单目标完成通常只做可用性筛选；若无保留集，写“无”比留空更清楚。",
+            "en": "A completion screen usually holds nothing out. Writing \"none\" is clearer than leaving it blank."
+          },
+          "paper": "Section 4.2"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "execution",
+      "title": {
+        "zh": "执行与单次判定",
+        "en": "Execution and trial scoring"
+      },
+      "fields": [
+        {
+          "key": "reset_rule",
+          "label": {
+            "zh": "重置规则",
+            "en": "Reset rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "每个 episode 独立 reset 到固定初始状态范围",
+            "en": "Independent reset per episode within a fixed initial-state range"
+          },
+          "why": {
+            "zh": "链式任务中“到达第 k 步”不是独立试次；本能力要独立 reset，否则完成率会被链结构污染。",
+            "en": "In a chain, \"reaching step k\" is not an independent trial. This capability needs independent resets or the rate is contaminated by chain structure."
+          },
+          "paper": "Section 3.2; Section 3.5"
+        },
+        {
+          "key": "horizon",
+          "label": {
+            "zh": "时限与停止条件",
+            "en": "Horizon and stop condition"
+          },
+          "widget": "text",
+          "required": true,
+          "placeholder": {
+            "zh": "例：300 步或 60 s，以先到者为准",
+            "en": "e.g. 300 steps or 60 s, whichever comes first"
+          },
+          "why": {
+            "zh": "没有时限，成功率会随耐心变化，不可比。",
+            "en": "Without a horizon the rate tracks patience, not capability."
+          },
+          "paper": "Table 9 step 3"
+        },
+        {
+          "key": "success_predicate",
+          "label": {
+            "zh": "成功判据",
+            "en": "Success predicate"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "例：目标物体在时限内进入目标容器且保持稳定，按目标状态判定",
+            "en": "e.g. The target object is inside the target container and stable at the horizon; judged on goal state"
+          },
+          "why": {
+            "zh": "判据必须是可检查的目标状态，不能是“看起来完成了”。",
+            "en": "The predicate must be a checkable goal state, not \"looks done\"."
+          },
+          "paper": "Table 10 row 1; Section 3.3"
+        },
+        {
+          "key": "intervention_policy",
+          "label": {
+            "zh": "人工接管规则",
+            "en": "Human intervention rule"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "forbidden",
+              "label": {
+                "zh": "不允许接管",
+                "en": "Not permitted"
+              }
+            },
+            {
+              "value": "allowed_counted_failure",
+              "label": {
+                "zh": "允许，但该次记为失败",
+                "en": "Permitted; the trial counts as failure"
+              }
+            },
+            {
+              "value": "allowed_reported",
+              "label": {
+                "zh": "允许，单独报告",
+                "en": "Permitted; reported separately"
+              }
+            }
+          ],
+          "why": {
+            "zh": "接管后完成的任务不能算自主成功；先声明规则，避免事后争论。",
+            "en": "A task finished by a human is not an autonomous success. Declare the rule before the run."
+          },
+          "paper": "Table 10 row 1; Section 3.5"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "metrics",
+      "title": {
+        "zh": "指标与验收",
+        "en": "Metrics and acceptance"
+      },
+      "fields": [
+        {
+          "key": "denominator",
+          "label": {
+            "zh": "分母",
+            "en": "Denominator"
+          },
+          "widget": "text",
+          "required": true,
+          "default_hint": {
+            "zh": "全部预先排定且通过有效性检查的 episode",
+            "en": "All scheduled episodes that passed validity checks"
+          },
+          "why": {
+            "zh": "有效失败必须留在分母里；只有无效起点才可替换。",
+            "en": "Valid failures stay in the denominator; only invalid starts may be replaced."
+          }
+        },
+        {
+          "key": "component_reports",
+          "label": {
+            "zh": "分开报告的成分",
+            "en": "Components reported separately"
+          },
+          "widget": "multi",
+          "required": true,
+          "options": [
+            {
+              "value": "failure_reason",
+              "label": {
+                "zh": "失败原因",
+                "en": "Failure reason"
+              }
+            },
+            {
+              "value": "timeout",
+              "label": {
+                "zh": "超时",
+                "en": "Timeout"
+              }
+            },
+            {
+              "value": "safety",
+              "label": {
+                "zh": "安全违规",
+                "en": "Safety violations"
+              }
+            },
+            {
+              "value": "intervention",
+              "label": {
+                "zh": "人工接管",
+                "en": "Interventions"
+              }
+            }
+          ],
+          "why": {
+            "zh": "把安全和接管压进总分，会让“靠人完成”看起来像成功。",
+            "en": "Folding safety and intervention into a total makes human-completed runs look successful."
+          },
+          "paper": "Table 10 row 1; Section 3.6"
+        },
+        {
+          "key": "acceptance",
+          "label": {
+            "zh": "验收阈值",
+            "en": "Acceptance threshold"
+          },
+          "widget": "number",
+          "unit": "%",
+          "required": true,
+          "why": {
+            "zh": "阈值必须在跑之前定；跑完再定等于按结果改标准。",
+            "en": "The threshold must predate the run; setting it afterwards is fitting the bar to the result."
+          },
+          "placeholder": {
+            "zh": "由部署方填写，本工具不预填",
+            "en": "Set by the deploying team; never prefilled here"
+          }
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "lock",
+      "title": {
+        "zh": "检查与锁定",
+        "en": "Check and lock"
+      },
+      "fields": [
+        {
+          "key": "dry_run",
+          "label": {
+            "zh": "锁定前的干跑",
+            "en": "Dry run before locking"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "例：在另外 5 个场景上跑通重置、日志和计分，结果不计入正式统计",
+            "en": "e.g. Exercise resets, logs and scoring on 5 separate scenes; keep them out of the scored run"
+          },
+          "why": {
+            "zh": "干跑是发现“日志里根本没有这个字段”的唯一廉价时机。",
+            "en": "A dry run is the cheap moment to find out the log does not contain the field you planned to count."
+          },
+          "paper": "Section 4.3"
+        },
+        {
+          "key": "replacement_rule",
+          "label": {
+            "zh": "排除与替换规则",
+            "en": "Exclusion and replacement rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "只替换预先声明为无效的起点；有效失败不替换",
+            "en": "Replace only pre-declared invalid starts; valid failures are not replaced"
+          },
+          "why": {
+            "zh": "锁定替换规则后，分母才不会被“看起来不对”的结果改掉。",
+            "en": "Locking the replacement rule stops results that look wrong from changing the denominator."
+          },
+          "paper": "Section 4.3"
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "success_rate",
+      "label": {
+        "zh": "成功率",
+        "en": "Success rate"
+      },
+      "kind": "mean_bool",
+      "where": "valid and success",
+      "denom": "valid",
+      "unit": "%"
+    },
+    {
+      "id": "intervention_rate",
+      "label": {
+        "zh": "接管率",
+        "en": "Intervention rate"
+      },
+      "kind": "mean_bool",
+      "where": "valid and intervention",
+      "denom": "valid",
+      "unit": "%"
+    },
+    {
+      "id": "safety_violations",
+      "label": {
+        "zh": "安全违规次数",
+        "en": "Safety violations"
+      },
+      "kind": "count",
+      "where": "valid and safety_violation",
+      "unit": "count"
+    },
+    {
+      "id": "timeout_rate",
+      "label": {
+        "zh": "超时率",
+        "en": "Timeout rate"
+      },
+      "kind": "mean_bool",
+      "where": "valid and timeout",
+      "denom": "valid",
+      "unit": "%"
+    }
+  ],
+  "rules": [
+    {
+      "id": "BC-01",
+      "level": "error",
+      "stage": "plan",
+      "field": "success_predicate",
+      "when": "unset(success_predicate)",
+      "message": {
+        "zh": "成功判据未填：没有可检查的目标状态，完成率无法定义。",
+        "en": "No success predicate: without a checkable goal state the rate is undefined."
+      },
+      "why": {
+        "zh": "论文把“抓到”“放到附近”“人工帮助完成”并成一个模糊成功列为该模式的首要失败。",
+        "en": "The paper names lumping grasp, nearby placement and human help into one fuzzy success as this pattern's main failure."
+      },
+      "paper": "Table 10 row 1"
+    },
+    {
+      "id": "BC-02",
+      "level": "error",
+      "stage": "plan",
+      "field": "denominator",
+      "when": "unset(denominator)",
+      "message": {
+        "zh": "分母未声明。",
+        "en": "Denominator not declared."
+      }
+    },
+    {
+      "id": "BC-03",
+      "level": "warn",
+      "stage": "plan",
+      "field": "component_reports",
+      "when": "not (\"safety\" in component_reports)",
+      "message": {
+        "zh": "安全违规未单独报告：总分里看不到撞人或撞设备。",
+        "en": "Safety violations are not reported separately; collisions vanish into a total."
+      },
+      "paper": "Table 10 row 1"
+    },
+    {
+      "id": "BC-04",
+      "level": "warn",
+      "stage": "plan",
+      "field": "component_reports",
+      "when": "unset(component_reports) or not (\"intervention\" in component_reports)",
+      "message": {
+        "zh": "接管未单独报告，人工完成的部分会混进完成率。",
+        "en": "Intervention is not separated, so human-finished trials blend into the completion rate."
+      }
+    },
+    {
+      "id": "BC-05",
+      "level": "warn",
+      "stage": "plan",
+      "field": "acceptance",
+      "when": "set(acceptance) and acceptance >= 100",
+      "message": {
+        "zh": "阈值设为 100%：任何一次有效失败都会否决，确认这是有意的。",
+        "en": "Threshold at 100%: a single valid failure vetoes the checkpoint. Confirm this is intended."
+      }
+    },
+    {
+      "id": "BC-L1",
+      "level": "error",
+      "stage": "log",
+      "field": "denominator",
+      "when": "count(valid) == 0",
+      "message": {
+        "zh": "日志中没有有效 episode，任何比率都无法计算。",
+        "en": "No valid episodes in the log; no rate can be computed."
+      },
+      "paper": "Section 3.5"
+    },
+    {
+      "id": "BC-L2",
+      "level": "warn",
+      "stage": "log",
+      "field": "component_reports",
+      "when": "count(intervention) > 0 and intervention_policy == \"forbidden\"",
+      "message": {
+        "zh": "日志里出现了人工接管，但计划写的是“不允许接管”：这些试次不能计为自主成功。",
+        "en": "The log has interventions while the plan forbids them: those trials are not autonomous successes."
+      },
+      "why": {
+        "zh": "计划与日志冲突时，以更严格的一侧为准；先改计划记录，再谈完成率。",
+        "en": "When plan and log disagree, the stricter side wins: fix the declaration before quoting the rate."
+      }
+    },
+    {
+      "id": "BC-L3",
+      "level": "warn",
+      "stage": "log",
+      "field": "reset_rule",
+      "when": "count(chain_id) > 0",
+      "message": {
+        "zh": "日志带 chain_id：本模式要求独立 reset，链内到达步不能当独立试次。",
+        "en": "The log carries chain_id, but this pattern requires independent resets; reached steps in a chain are not independent trials."
+      },
+      "paper": "Section 3.2"
+    }
+  ],
+  "log": {
+    "episode_fields": {
+      "episode_id": {
+        "type": "string",
+        "required": true,
+        "desc": {
+          "zh": "唯一试次 ID",
+          "en": "Unique trial id"
+        }
+      },
+      "valid": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "该 episode 是否有效（无效起点才可替换）",
+          "en": "Whether the episode is valid (only invalid starts may be replaced)"
+        }
+      },
+      "success": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "是否达到成功判据",
+          "en": "Whether the success predicate held"
+        }
+      },
+      "failure_reason": {
+        "type": "string",
+        "required": false,
+        "desc": {
+          "zh": "失败原因（成功时留空）",
+          "en": "Failure reason, empty on success"
+        }
+      },
+      "timeout": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "是否因超时结束",
+          "en": "Ended by timeout"
+        }
+      },
+      "intervention": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "是否发生人工接管",
+          "en": "Human intervention occurred"
+        }
+      },
+      "safety_violation": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "是否发生安全违规",
+          "en": "Safety violation occurred"
+        }
+      },
+      "chain_id": {
+        "type": "string",
+        "required": false,
+        "desc": {
+          "zh": "若误用链式结构，记录其链 ID（应为空）",
+          "en": "Chain id if a chain structure was used by mistake (should be empty)"
+        }
+      }
+    },
+    "counts": {
+      "valid": {
+        "expr": "valid",
+        "desc": {
+          "zh": "有效试次数",
+          "en": "Valid episodes"
+        }
+      },
+      "intervention": {
+        "expr": "intervention",
+        "desc": {
+          "zh": "发生人工接管的试次数",
+          "en": "Episodes with human intervention"
+        }
+      },
+      "safety_violation": {
+        "expr": "safety_violation",
+        "desc": {
+          "zh": "出现安全违规的试次数",
+          "en": "Episodes with a safety violation"
+        }
+      },
+      "timeout": {
+        "expr": "timeout",
+        "desc": {
+          "zh": "因超时结束的试次数",
+          "en": "Episodes ended by timeout"
+        }
+      },
+      "chain_id": {
+        "expr": "set(chain_id)",
+        "desc": {
+          "zh": "带链 ID 的试次数（>0 说明混入了链式结构）",
+          "en": "Episodes carrying a chain id (non-zero means chain structure slipped in)"
+        }
+      }
+    }
+  }
+}

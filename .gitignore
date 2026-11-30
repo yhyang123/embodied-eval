@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Editors & OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local scratch output (the shipped workbench in sop-studio/dist and the
+# pre-generated artifacts in sop-studio/examples/out ARE committed)
+/out/
+*.plan.json.bak

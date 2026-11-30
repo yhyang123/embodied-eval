@@ -1,0 +1,652 @@
+{
+  "id": "instruction_grounding",
+  "version": "1.0.0",
+  "status": "stable",
+  "title": {
+    "zh": "指令理解与目标选择",
+    "en": "Instruction grounding"
+  },
+  "summary": {
+    "zh": "机器人是否选择了语言真正指定的目标，而不是依赖位置或固定偏好。核心是成对对照：只改被指名的物体，其他条件保持不动。",
+    "en": "Does the policy select the object the language names, rather than a position or a fixed preference? The core device is a paired contrast that changes only the named object."
+  },
+  "anchor": "Table 10 row 2; Section 4.1; Appendix B.1",
+  "when_to_use": {
+    "zh": "语言进入控制回路，且“碰巧选对”是最可能的假阳性来源。",
+    "en": "Language is in the control loop and \"accidentally right\" is the most likely false positive."
+  },
+  "blocks": [
+    {
+      "step": 1,
+      "id": "question",
+      "title": {
+        "zh": "问题与对照",
+        "en": "Question and contrast"
+      },
+      "fields": [
+        {
+          "key": "claim",
+          "label": {
+            "zh": "要支持的结论",
+            "en": "Claim to support"
+          },
+          "widget": "textarea",
+          "required": true,
+          "placeholder": {
+            "zh": "例：在测试场景内，该检查点按指令选择物体，而不是偏好某一侧。",
+            "en": "e.g. In the tested scenes this checkpoint selects by instruction, not by side preference."
+          },
+          "why": {
+            "zh": "结论写窄（“测试场景内”），通过后能用的范围才写得清。",
+            "en": "A narrow claim (\"in the tested scenes\") makes the scope of a pass explicit."
+          },
+          "paper": "Appendix B.1"
+        },
+        {
+          "key": "hidden_mistake",
+          "label": {
+            "zh": "高分可能掩盖的错误",
+            "en": "What a high score could hide"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "固定一侧策略：每次试次看起来 50%，但没有一对能通过。",
+            "en": "A fixed-side policy scores 50% per trial but passes zero pairs."
+          },
+          "why": {
+            "zh": "这是本模式存在的理由；写不清这一点，成对指标就会被当成可选装饰。",
+            "en": "This is the reason the pattern exists. If it is fuzzy, the paired metric gets treated as decoration."
+          },
+          "paper": "Appendix B.1 \"What the plan prevents\""
+        },
+        {
+          "key": "contrast_design",
+          "label": {
+            "zh": "对照设计",
+            "en": "Contrast design"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "同一布局下两条指令，只在成对试次之间交换被点名物体的位置。",
+            "en": "Both commands from the same layout; swap the named items' positions across paired trials."
+          },
+          "why": {
+            "zh": "只改被点名物体，才能把“理解语言”和“偏好一侧/偏好某个物体”分开。",
+            "en": "Changing only the named object separates understanding from side or object preference."
+          },
+          "paper": "Section 4.1; Table 10 row 2"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "id": "resource",
+      "title": {
+        "zh": "资源与保留集",
+        "en": "Resources and holdouts"
+      },
+      "fields": [
+        {
+          "key": "resource_decision",
+          "label": {
+            "zh": "资源决策",
+            "en": "Reuse, extend, or build"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "reuse",
+              "label": {
+                "zh": "原样复用",
+                "en": "Reuse as published"
+              }
+            },
+            {
+              "value": "extend",
+              "label": {
+                "zh": "扩展（需要成对场景与首次抓取日志）",
+                "en": "Extend (needs paired scenes and first-grasp logs)"
+              }
+            },
+            {
+              "value": "build",
+              "label": {
+                "zh": "新建（在目标工位上）",
+                "en": "Build (on the target station)"
+              }
+            }
+          ],
+          "why": {
+            "zh": "多数公开套件只返回最终成功，拿不到“先抓了哪个”；缺这个观测就只能扩展或新建。",
+            "en": "Most public suites return only final success. If first-grasp is not observable, you must extend or build."
+          },
+          "paper": "Section 4.2; Section 4.3"
+        },
+        {
+          "key": "resources",
+          "label": {
+            "zh": "资源与版本",
+            "en": "Resource and version"
+          },
+          "widget": "text",
+          "required": true,
+          "placeholder": {
+            "zh": "例：试点工位；或 LIBERO 固定 commit + 成对场景扩展",
+            "en": "e.g. the pilot station; or LIBERO at a pinned commit plus a paired-scene extension"
+          },
+          "why": {
+            "zh": "扩展结果未证明与原文等价时，必须单独报告。",
+            "en": "An extended result is reported separately unless equivalence is established."
+          },
+          "paper": "Section 4.2"
+        },
+        {
+          "key": "holdout_rule",
+          "label": {
+            "zh": "保留集",
+            "en": "Holdouts"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "在微调与检查点选择之前，保留合格物品与说法；未知预训练暴露记为 unknown。",
+            "en": "Reserve eligible items and phrasings before fine-tuning and checkpoint selection; record unknown pretraining exposure as unknown."
+          },
+          "why": {
+            "zh": "论文要求把无法核实的暴露记为 unknown，而不是宣称干净切分。",
+            "en": "The paper requires unverifiable exposure be recorded as unknown rather than claimed as a clean split."
+          },
+          "paper": "Section 4.2; Appendix B.1"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "id": "execution",
+      "title": {
+        "zh": "执行与单次判定",
+        "en": "Execution and trial scoring"
+      },
+      "fields": [
+        {
+          "key": "reset_rule",
+          "label": {
+            "zh": "重置规则",
+            "en": "Reset rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "每次试次前重置到同一布局；成对试次之间只交换物体位置。",
+            "en": "Reset to the same layout before each trial; between a pair, swap only the object positions."
+          },
+          "why": {
+            "zh": "布局漂移会让成对对照失去意义。",
+            "en": "Layout drift makes the pair meaningless."
+          },
+          "paper": "Appendix B.1"
+        },
+        {
+          "key": "horizon",
+          "label": {
+            "zh": "时限与停止条件",
+            "en": "Horizon and stop condition"
+          },
+          "widget": "text",
+          "required": true,
+          "default_hint": {
+            "zh": "例：放置完成或 30 s 停止，无人工干预。",
+            "en": "e.g. Stop at placement or 30 s; no human intervention."
+          },
+          "why": {
+            "zh": "停止点决定“第一次抓取”是在什么窗口内观察的。",
+            "en": "The stop point defines the window in which the first grasp is observed."
+          },
+          "paper": "Appendix B.1"
+        },
+        {
+          "key": "first_selection_rule",
+          "label": {
+            "zh": "首次选择判定",
+            "en": "First-selection rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "第一次稳定抓起的物体与指令一致记为选择正确；到停止仍未抓取记为错误。",
+            "en": "The first secured item matching the command counts as a correct selection; no grasp by the stop is incorrect."
+          },
+          "why": {
+            "zh": "必须是“第一次”，否则纠正后的成功会掩盖初始选择错误。",
+            "en": "It must be the first grasp; otherwise a corrected run hides the wrong initial choice."
+          },
+          "paper": "Appendix B.1 trial outcomes"
+        },
+        {
+          "key": "success_predicate",
+          "label": {
+            "zh": "完整任务成功判据",
+            "en": "Full-task success predicate"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "被点名物体在时限内进入指定容器",
+            "en": "The named item reaches the specified container by the stop"
+          },
+          "why": {
+            "zh": "完整成功单独报告，不能与选择正确合并。",
+            "en": "Full success is separate and never merged into selection."
+          },
+          "paper": "Table 10 row 2"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "id": "metrics",
+      "title": {
+        "zh": "指标与验收",
+        "en": "Metrics and acceptance"
+      },
+      "fields": [
+        {
+          "key": "pair_rule",
+          "label": {
+            "zh": "成对判定规则",
+            "en": "Pair rule"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "一对只有两次首次选择都正确才算通过。",
+            "en": "A pair passes only if both first selections are correct."
+          },
+          "why": {
+            "zh": "成对指标是区分真理解与侧偏好的一刀；单试次成功率做不到。",
+            "en": "Pairing is the cut that separates understanding from side bias; per-trial accuracy cannot."
+          },
+          "paper": "Appendix B.1 metrics"
+        },
+        {
+          "key": "denominator",
+          "label": {
+            "zh": "分母",
+            "en": "Denominator"
+          },
+          "widget": "text",
+          "required": true,
+          "default_hint": {
+            "zh": "成对正确率除以排定的有效对数；选择与放置成功率除以有效试次数。",
+            "en": "Paired correctness over scheduled valid pairs; selection and placement over valid trials."
+          },
+          "why": {
+            "zh": "两个分母不同，混用会把成对正确率算高。",
+            "en": "The two denominators differ; mixing them inflates the paired rate."
+          }
+        },
+        {
+          "key": "side_balance_report",
+          "label": {
+            "zh": "按目标侧分开报告",
+            "en": "Report by target side"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "yes",
+              "label": {
+                "zh": "是，并给出左右差",
+                "en": "Yes, with the left/right gap"
+              }
+            },
+            {
+              "value": "no",
+              "label": {
+                "zh": "否",
+                "en": "No"
+              }
+            }
+          ],
+          "why": {
+            "zh": "固定侧策略只有在分侧报告里才现形。",
+            "en": "A fixed-side policy only becomes visible when sides are reported apart."
+          },
+          "paper": "Appendix B.1 acceptance"
+        },
+        {
+          "key": "acceptance",
+          "label": {
+            "zh": "成对正确率阈值",
+            "en": "Paired-correctness threshold"
+          },
+          "widget": "number",
+          "unit": "%",
+          "required": true,
+          "why": {
+            "zh": "阈值必须在跑之前写；论文的 80% 只是示例起点。",
+            "en": "The threshold must predate the run; the paper's 80% is only a starting example."
+          }
+        },
+        {
+          "key": "side_gap_max",
+          "label": {
+            "zh": "左右首次抓取允许的最大差",
+            "en": "Maximum left/right first-grasp gap"
+          },
+          "widget": "number",
+          "unit": "pp",
+          "required": true,
+          "why": {
+            "zh": "只卡成对正确率不够：少量不平衡样本下仍可能有明显侧偏好。",
+            "en": "Paired correctness alone is not enough; a small unbalanced sample can still hide a strong side bias."
+          },
+          "paper": "Appendix B.1 acceptance"
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "id": "lock",
+      "title": {
+        "zh": "检查与锁定",
+        "en": "Check and lock"
+      },
+      "fields": [
+        {
+          "key": "dry_run",
+          "label": {
+            "zh": "锁定前的干跑",
+            "en": "Dry run before locking"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "在另外的布局上干跑；确认“只抓左侧”得到一次正确试次、零个通过的对。",
+            "en": "Dry-run on separate layouts; confirm a left-only picker gets one correct trial and zero passing pairs."
+          },
+          "why": {
+            "zh": "这是唯一能在正式跑之前验证指标真的能识别侧偏好的方法。",
+            "en": "It is the only way to verify before the scored run that the metric actually detects side bias."
+          },
+          "paper": "Appendix B.1 step 5"
+        },
+        {
+          "key": "replacement_rule",
+          "label": {
+            "zh": "排除与替换",
+            "en": "Exclusion and replacement"
+          },
+          "widget": "textarea",
+          "required": true,
+          "default_hint": {
+            "zh": "只用同层未暴露的预留场景替换无效起点；有效失败留分母。",
+            "en": "Replace invalid starts only with unexposed reserves in the same stratum; valid failures stay in."
+          },
+          "why": {
+            "zh": "成对设计里替换一个试次会破坏配对，必须整对替换。",
+            "en": "Replacing one trial in a pair breaks the pairing; replace whole pairs."
+          }
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "selection_accuracy",
+      "label": {
+        "zh": "首次选择正确率",
+        "en": "First-selection accuracy"
+      },
+      "kind": "mean_bool",
+      "where": "valid and first_selection_correct",
+      "denom": "valid",
+      "unit": "%"
+    },
+    {
+      "id": "paired_correctness",
+      "label": {
+        "zh": "成对正确率",
+        "en": "Paired correctness"
+      },
+      "kind": "mean_bool_pair",
+      "where": "valid and first_selection_correct",
+      "group": "pair_id",
+      "denom": "pairs",
+      "unit": "%"
+    },
+    {
+      "id": "full_success",
+      "label": {
+        "zh": "完整任务成功率",
+        "en": "Full-task success"
+      },
+      "kind": "mean_bool",
+      "where": "valid and success",
+      "denom": "valid",
+      "unit": "%"
+    },
+    {
+      "id": "side_gap",
+      "label": {
+        "zh": "左右首次抓取差",
+        "en": "Left/right first-grasp gap"
+      },
+      "kind": "group_gap",
+      "where": "valid and first_selection_correct",
+      "group": "target_side",
+      "denom": "valid",
+      "unit": "pp"
+    }
+  ],
+  "rules": [
+    {
+      "id": "IG-01",
+      "level": "error",
+      "stage": "plan",
+      "field": "pair_rule",
+      "when": "unset(pair_rule)",
+      "message": {
+        "zh": "没有成对判定规则：单试次成功率无法区分理解与侧偏好。",
+        "en": "No pair rule: per-trial accuracy cannot separate understanding from side bias."
+      },
+      "why": {
+        "zh": "固定侧策略单试次 50%、成对 0%，两者只有在成对口径下才分开。",
+        "en": "A fixed-side policy scores 50% per trial and 0% per pair; only the paired definition separates them."
+      },
+      "paper": "Appendix B.1"
+    },
+    {
+      "id": "IG-02",
+      "level": "error",
+      "stage": "plan",
+      "field": "first_selection_rule",
+      "when": "unset(first_selection_rule)",
+      "message": {
+        "zh": "没有首次选择判定规则。",
+        "en": "No first-selection rule."
+      }
+    },
+    {
+      "id": "IG-03",
+      "level": "warn",
+      "stage": "plan",
+      "field": "side_balance_report",
+      "when": "side_balance_report != \"yes\"",
+      "message": {
+        "zh": "不按目标侧分报告，侧偏好会藏在平均数里。",
+        "en": "Without a per-side report, a side preference hides inside the average."
+      },
+      "paper": "Appendix B.1 acceptance"
+    },
+    {
+      "id": "IG-04",
+      "level": "warn",
+      "stage": "plan",
+      "field": "holdout_rule",
+      "when": "unset(holdout_rule)",
+      "message": {
+        "zh": "保留集未写：无法核实的预训练暴露应记为 unknown。",
+        "en": "No holdout recorded; unverifiable pretraining exposure should be recorded as unknown."
+      },
+      "paper": "Section 4.2"
+    },
+    {
+      "id": "IG-05",
+      "level": "error",
+      "stage": "log",
+      "field": "pair_rule",
+      "when": "count(pair_id) == 0",
+      "message": {
+        "zh": "日志没有 pair_id，成对正确率无法重算。",
+        "en": "The log has no pair_id; paired correctness cannot be recomputed."
+      },
+      "paper": "Section 4.3 (change the logging, not the definition)"
+    },
+    {
+      "id": "IG-06",
+      "level": "error",
+      "stage": "log",
+      "field": "pair_rule",
+      "when": "count(odd_pairs) > 0",
+      "message": {
+        "zh": "存在不完整配对（成员数不是 2）：该对不能计为通过。",
+        "en": "Incomplete pairs exist (group size is not 2); those pairs cannot pass."
+      }
+    },
+    {
+      "id": "IG-07",
+      "level": "warn",
+      "stage": "log",
+      "field": "side_balance_report",
+      "when": "count(missing_side) > 0",
+      "message": {
+        "zh": "有试次缺少 target_side，左右差算不全。",
+        "en": "Some trials lack target_side, so the left/right gap is incomplete."
+      }
+    }
+  ],
+  "log": {
+    "episode_fields": {
+      "episode_id": {
+        "type": "string",
+        "required": true,
+        "desc": {
+          "zh": "唯一试次 ID",
+          "en": "Unique trial id"
+        }
+      },
+      "pair_id": {
+        "type": "string",
+        "required": true,
+        "desc": {
+          "zh": "成对编号：同一布局/物品对的两条命令共享",
+          "en": "Pair id shared by the two commands on one layout/item pair"
+        }
+      },
+      "target_side": {
+        "type": "enum",
+        "required": true,
+        "desc": {
+          "zh": "指令指向的目标侧",
+          "en": "Side the instruction points at"
+        },
+        "values": [
+          "left",
+          "right"
+        ]
+      },
+      "first_selection_correct": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "首个稳定抓取物是否与命令一致",
+          "en": "First stable grasp matched the command"
+        }
+      },
+      "success": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "完整任务是否成功",
+          "en": "Full task succeeded"
+        }
+      },
+      "valid": {
+        "type": "boolean",
+        "required": true,
+        "desc": {
+          "zh": "该 episode 是否有效（无效起点才可替换）",
+          "en": "Whether the episode is valid (only invalid starts may be replaced)"
+        }
+      },
+      "failure_reason": {
+        "type": "string",
+        "required": false,
+        "desc": {
+          "zh": "失败原因（未抓取/抓错/放置失败等）",
+          "en": "Failure reason (no grasp, wrong grasp, placement failure)"
+        }
+      },
+      "timeout": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "是否超时未抓取（按错误计）",
+          "en": "Timed out before grasping (counts as error)"
+        }
+      },
+      "intervention": {
+        "type": "boolean",
+        "required": false,
+        "desc": {
+          "zh": "是否发生人工接管",
+          "en": "Human intervention occurred"
+        }
+      }
+    },
+    "counts": {
+      "valid": {
+        "expr": "valid",
+        "desc": {
+          "zh": "有效试次数",
+          "en": "Valid episodes"
+        }
+      },
+      "pair_id": {
+        "expr": "set(pair_id)",
+        "desc": {
+          "zh": "带成对编号的试次数（为 0 则无法重算成对正确率）",
+          "en": "Trials carrying a pair id (zero means paired correctness cannot be recomputed)"
+        }
+      },
+      "odd_pairs": {
+        "expr": "n != 2",
+        "desc": {
+          "zh": "成员数不是 2 的成对编号个数",
+          "en": "Pairs whose member count is not 2"
+        },
+        "scope": "group",
+        "by": "pair_id"
+      },
+      "missing_side": {
+        "expr": "not set(target_side)",
+        "desc": {
+          "zh": "缺少目标侧的试次数",
+          "en": "Trials missing target_side"
+        }
+      },
+      "first_selection_correct": {
+        "expr": "first_selection_correct",
+        "desc": {
+          "zh": "首次选择正确的试次数",
+          "en": "Trials with a correct first selection"
+        }
+      }
+    }
+  }
+}

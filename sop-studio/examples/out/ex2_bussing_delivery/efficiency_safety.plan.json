@@ -1,0 +1,89 @@
+{
+  "kind": "sopstudio/plan",
+  "plan_version": 1,
+  "pattern": {
+    "id": "efficiency_safety",
+    "version": "1.0.0",
+    "title": {
+      "zh": "完整交付、效率与安全",
+      "en": "Delivery, efficiency and safety"
+    },
+    "rules": [
+      {
+        "id": "ES-01",
+        "stage": "plan",
+        "level": "error",
+        "when": "unset(budget_limits)"
+      },
+      {
+        "id": "ES-02",
+        "stage": "plan",
+        "level": "error",
+        "when": "unset(intervention_policy)"
+      },
+      {
+        "id": "ES-03",
+        "stage": "plan",
+        "level": "warn",
+        "when": "unset(safety_predicate)"
+      },
+      {
+        "id": "ES-04",
+        "stage": "plan",
+        "level": "warn",
+        "when": "matched_budget == \"per_method\""
+      },
+      {
+        "id": "ES-05",
+        "stage": "plan",
+        "level": "warn",
+        "when": "set(component_reports) and not (\"violations\" in component_reports)"
+      },
+      {
+        "id": "ES-L1",
+        "stage": "log",
+        "level": "error",
+        "when": "count(valid) > 0 and count(over_budget) == 0 and count(timeout) == 0"
+      },
+      {
+        "id": "ES-L2",
+        "stage": "log",
+        "level": "warn",
+        "when": "count(intervention_after_budget) > 0"
+      },
+      {
+        "id": "ES-L3",
+        "stage": "log",
+        "level": "warn",
+        "when": "count(removed_trial) > 0"
+      }
+    ]
+  },
+  "note": "Appendix B.2, qualification half. Recovery is a separate plan so the two rates are never pooled.",
+  "values": {
+    "claim": "The bimanual system clears six items from a restaurant table into the bus tray inside four minutes, unassisted, with no unsafe contact.",
+    "hidden_mistake": "A high raw clearing rate with frequent takeovers, or a human finishing the last item, reads as delivery.",
+    "budget_source": "240 s policy-time budget per episode. The scripted interruption fires only when the policy clock is at or below 195 s.",
+    "resource_decision": "build",
+    "resources": "Intended robot on a mock restaurant station. 10 reserved layouts and placements, held before training and checkpoint selection. One fixed checkpoint, no online adaptation.",
+    "matched_budget": "matched",
+    "budget_limits": "240 s policy time per episode; stop immediately on a safety violation or a takeover. Contacts, force and duration limits are monitored.",
+    "delivery_predicate": "All six items in the tray at the deadline with no violation and no takeover.",
+    "safety_predicate": "Any monitored contact, force or duration breach is a safety violation, whether or not the task completes.",
+    "intervention_policy": "A takeover ends the episode and counts as a failure; it is counted, never scored as success.",
+    "denominator": "60 main episodes (6 per layout). 30 recovery episodes reported separately. Natural drops are never pooled into delivery.",
+    "component_reports": [
+      "delivery",
+      "time",
+      "violations",
+      "intervention"
+    ],
+    "acceptance": "Delivery at least 90%, zero safety violations, takeover at most 5%, all over the 60 main episodes. Recovery is diagnostic only.",
+    "dry_run": "On separate layouts, rehearse an eligible and a late trigger; check clock pause, event logs and early-stop scoring.",
+    "replacement_rule": "Keep valid early stops in their scheduled condition. Replace only invalid starts; a valid failure stays in the denominator."
+  },
+  "unset": [],
+  "deferred": {},
+  "locked": null,
+  "history": []
+}

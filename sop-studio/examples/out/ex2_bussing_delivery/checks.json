@@ -1,0 +1,94 @@
+{
+  "kind": "sopstudio/checks",
+  "pattern": "efficiency_safety",
+  "pattern_version": "1.0.0",
+  "locked": false,
+  "plan_hash": null,
+  "fingerprint": "36dfeaf1a57bc9f3f27e818099e685d2ac06e45345f321a4cdee3c34a6bc5e20",
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "errors": 0,
+    "warnings": 0
+  },
+  "checks": [
+    {
+      "id": "ES-01",
+      "stage": "plan",
+      "level": "error",
+      "passed": true,
+      "field": "budget_limits",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "预算上限未声明：效率结论没有参照。",
+        "en": "No budget limits declared; efficiency has no reference."
+      },
+      "why": {
+        "zh": "这是该模式唯一的硬前提。",
+        "en": "This is the pattern's single hard precondition."
+      },
+      "paper": "Table 10 row 7"
+    },
+    {
+      "id": "ES-02",
+      "stage": "plan",
+      "level": "error",
+      "passed": true,
+      "field": "intervention_policy",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "人工接管的计法未写：耗时与完成率都可能被污染。",
+        "en": "Intervention accounting is missing; both timing and completion can be contaminated."
+      },
+      "why": {},
+      "paper": ""
+    },
+    {
+      "id": "ES-03",
+      "stage": "plan",
+      "level": "warn",
+      "passed": true,
+      "field": "safety_predicate",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "安全违规判定未写：违规计数将无法复核。",
+        "en": "No safety predicate; violation counts cannot be audited."
+      },
+      "why": {},
+      "paper": ""
+    },
+    {
+      "id": "ES-04",
+      "stage": "plan",
+      "level": "warn",
+      "passed": true,
+      "field": "matched_budget",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "对照使用不同预算，只能分别描述，不能直接比较效率。",
+        "en": "Baseline uses a different budget; efficiency can be described but not compared."
+      },
+      "why": {},
+      "paper": "Table 10 row 7"
+    },
+    {
+      "id": "ES-05",
+      "stage": "plan",
+      "level": "warn",
+      "passed": true,
+      "field": "component_reports",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "违规未单列：一次严重碰撞会消失在完成率里。",
+        "en": "Violations are not separate; one severe collision disappears into completion."
+      },
+      "why": {},
+      "paper": ""
+    }
+  ]
+}

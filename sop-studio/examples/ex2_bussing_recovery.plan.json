@@ -1,0 +1,96 @@
+{
+  "kind": "sopstudio/plan",
+  "plan_version": 1,
+  "pattern": {
+    "id": "recovery",
+    "version": "1.0.0",
+    "title": {
+      "zh": "失败恢复",
+      "en": "Failure recovery"
+    },
+    "rules": [
+      {
+        "id": "RC-01",
+        "stage": "plan",
+        "level": "error",
+        "when": "unset(denominator)"
+      },
+      {
+        "id": "RC-02",
+        "stage": "plan",
+        "level": "error",
+        "when": "unset(recovery_window)"
+      },
+      {
+        "id": "RC-03",
+        "stage": "plan",
+        "level": "error",
+        "when": "unset(injection_design)"
+      },
+      {
+        "id": "RC-04",
+        "stage": "plan",
+        "level": "warn",
+        "when": "control_condition == \"none\""
+      },
+      {
+        "id": "RC-05",
+        "stage": "plan",
+        "level": "warn",
+        "when": "unset(component_reports) or not (\"final_completion\" in component_reports)"
+      },
+      {
+        "id": "RC-06",
+        "stage": "plan",
+        "level": "error",
+        "when": "unset(retry_policy)"
+      },
+      {
+        "id": "RC-L1",
+        "stage": "log",
+        "level": "error",
+        "when": "count(injected) == 0"
+      },
+      {
+        "id": "RC-L2",
+        "stage": "log",
+        "level": "warn",
+        "when": "count(natural_failure) > 0 and not (\"natural_failures\" in component_reports)"
+      },
+      {
+        "id": "RC-L3",
+        "stage": "log",
+        "level": "warn",
+        "when": "count(late_injection) > 0"
+      }
+    ]
+  },
+  "note": "Appendix B.2, recovery half: 3 per layout, injected at the paper's trigger, scored in a 45 s window.",
+  "values": {
+    "claim": "After the scripted interruption the policy re-trays the returned item within 45 s without a violation or a takeover.",
+    "hidden_mistake": "Recovery looks fine on the few trials that reach the trigger; an early stop during the window counted as success.",
+    "injection_design": "At the third distinct item's first tray placement, pause only if the policy clock is at or below 195 s. Return that item to a preset spot, resume the clock and start a 45 s window.",
+    "resource_decision": "build",
+    "resources": "Same station and 10 reserved layouts as the delivery plan; one fixed checkpoint.",
+    "control_condition": "included",
+    "recovery_window": "45 s from resumption. Early termination inside the window fails recovery.",
+    "retry_policy": "One scripted interruption per recovery episode; a failed window is not retried.",
+    "success_predicate": "Re-traying the returned item within 45 s with no violation and no takeover during that window.",
+    "reset_rule": "Reset to the same layout before each episode.",
+    "denominator": "30 recovery episodes (3 per layout). Injection coverage is reported over all 30; recovery only over injected episodes.",
+    "component_reports": [
+      "recovery_success",
+      "recovery_time",
+      "final_completion",
+      "intervention",
+      "natural_failures"
+    ],
+    "acceptance": 80,
+    "dry_run": "Rehearse an eligible and a late trigger on separate layouts; check the clock pause and the early-stop rule.",
+    "replacement_rule": "Keep valid early stops in their scheduled condition; replace only invalid starts."
+  },
+  "unset": [],
+  "deferred": {},
+  "locked": null,
+  "history": []
+}

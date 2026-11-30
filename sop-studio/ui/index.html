@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOP Studio — Evaluation Plan Workbench</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <h1 data-i18n="app_title">SOP Studio</h1>
+      <p data-i18n="app_sub">Turn a capability question into a lockable, verifiable evaluation plan in five steps</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <label class="pattern-pick">
+      <span data-i18n="pattern">Pattern</span>
+      <select id="patternSelect"></select>
+    </label>
+    <label class="note-field">
+      <span data-i18n="plan_note">Note</span>
+      <input id="planNote" type="text" data-i18n-ph="note_ph" placeholder="One line of context for this plan">
+    </label>
+    <button class="btn ghost" id="newBtn" data-i18n="new_plan">New</button>
+    <button class="btn ghost" id="importBtn" data-i18n="import_plan">Import plan.json</button>
+    <button class="btn ghost" id="langBtn" title="Language / 语言">中文</button>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<nav class="flowbar" aria-label="Five steps">
+  <ol id="flowSteps" class="flow"></ol>
+</nav>
+
+<main class="workbench">
+  <section class="canvas" id="canvas" aria-live="polite"></section>
+
+  <aside class="side">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-panel="checks" role="tab" data-i18n="tab_checks">Checks</button>
+      <button class="tab" data-panel="artifacts" role="tab" data-i18n="tab_artifacts">Artifacts</button>
+      <button class="tab" data-panel="verify" role="tab" data-i18n="tab_verify">Verify log</button>
+      <button class="tab" data-panel="pattern" role="tab" data-i18n="tab_pattern">Pattern</button>
+    </nav>
+    <div class="panel active" id="panel-checks"></div>
+    <div class="panel" id="panel-artifacts"></div>
+    <div class="panel" id="panel-verify"></div>
+    <div class="panel" id="panel-pattern"></div>
+  </aside>
+</main>
+
+<footer class="bottombar">
+  <div class="nav-actions">
+    <button class="btn" id="backBtn" data-i18n="back">Back</button>
+    <button class="btn primary" id="nextBtn" data-i18n="next">Next</button>
+  </div>
+  <div id="bottomSummary" class="bottom-summary"></div>
+  <div class="bottom-actions">
+    <button class="btn ghost" id="exportBtn" data-i18n="export_all">Export all artifacts</button>
+    <button class="btn" id="v2Btn" data-i18n="v2" hidden>Save as v2 draft</button>
+    <button class="btn primary" id="lockBtn" data-i18n="lock">Lock plan</button>
+  </div>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<script id="patterns-data" type="application/json">__PATTERNS__</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

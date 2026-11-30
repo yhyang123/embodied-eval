@@ -1,0 +1,79 @@
+{
+  "kind": "sopstudio/checks",
+  "pattern": "instruction_grounding",
+  "pattern_version": "1.0.0",
+  "locked": false,
+  "plan_hash": null,
+  "fingerprint": "c01cc2154c439e5047b12b5b8e02ab15e7774b19286347329d8f020d364354d9",
+  "summary": {
+    "total": 4,
+    "passed": 4,
+    "errors": 0,
+    "warnings": 0
+  },
+  "checks": [
+    {
+      "id": "IG-01",
+      "stage": "plan",
+      "level": "error",
+      "passed": true,
+      "field": "pair_rule",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "没有成对判定规则：单试次成功率无法区分理解与侧偏好。",
+        "en": "No pair rule: per-trial accuracy cannot separate understanding from side bias."
+      },
+      "why": {
+        "zh": "固定侧策略单试次 50%、成对 0%，两者只有在成对口径下才分开。",
+        "en": "A fixed-side policy scores 50% per trial and 0% per pair; only the paired definition separates them."
+      },
+      "paper": "Appendix B.1"
+    },
+    {
+      "id": "IG-02",
+      "stage": "plan",
+      "level": "error",
+      "passed": true,
+      "field": "first_selection_rule",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "没有首次选择判定规则。",
+        "en": "No first-selection rule."
+      },
+      "why": {},
+      "paper": ""
+    },
+    {
+      "id": "IG-03",
+      "stage": "plan",
+      "level": "warn",
+      "passed": true,
+      "field": "side_balance_report",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "不按目标侧分报告，侧偏好会藏在平均数里。",
+        "en": "Without a per-side report, a side preference hides inside the average."
+      },
+      "why": {},
+      "paper": "Appendix B.1 acceptance"
+    },
+    {
+      "id": "IG-04",
+      "stage": "plan",
+      "level": "warn",
+      "passed": true,
+      "field": "holdout_rule",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "保留集未写：无法核实的预训练暴露应记为 unknown。",
+        "en": "No holdout recorded; unverifiable pretraining exposure should be recorded as unknown."
+      },
+      "why": {},
+      "paper": "Section 4.2"
+    }
+  ]
+}

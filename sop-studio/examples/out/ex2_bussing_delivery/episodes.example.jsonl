@@ -1,0 +1,2 @@
+{"episode_id": "ep-0001", "valid": true, "success": true, "duration_s": 0, "actions": 0, "safety_violation": false, "intervention": false, "over_budget": false, "timeout": false, "intervention_after_budget": false, "removed_trial": false, "failure_reason": ""}
+{"episode_id": "ep-0002", "valid": true, "success": false, "duration_s": 0, "actions": 0, "safety_violation": false, "intervention": false, "over_budget": false, "timeout": false, "intervention_after_budget": false, "removed_trial": false, "failure_reason": "<why it failed>"}

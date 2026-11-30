@@ -1,0 +1,2 @@
+{"episode_id": "ep-0001", "valid": true, "injected": false, "recovery_success": false, "recovery_time_s": 0, "success": true, "intervention": false, "natural_failure": false, "late_injection": false, "failure_reason": ""}
+{"episode_id": "ep-0002", "valid": true, "injected": false, "recovery_success": false, "recovery_time_s": 0, "success": false, "intervention": false, "natural_failure": false, "late_injection": false, "failure_reason": "<why it failed>"}

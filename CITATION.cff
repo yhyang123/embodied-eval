@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "embodied-eval: companion code for Application-Oriented Evaluation of Embodied Manipulation"
+abstract: "SOP Studio, a zero-dependency workbench that turns the paper's five-step evaluation SOP into a lockable, recomputable and verifiable evaluation plan."
+type: software
+authors:
+  - family-names: Yang
+    given-names: Yehui
+    affiliation: Anyverse Dynamics
+  - family-names: Xia
+    given-names: Zhongpu
+    affiliation: Anyverse Dynamics
+  - family-names: Hu
+    given-names: Wenrui
+    affiliation: Guangzhou University
+version: 0.1.0
+date-released: "2026-11-30"
+license: MIT

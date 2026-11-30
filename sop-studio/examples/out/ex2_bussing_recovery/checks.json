@@ -1,0 +1,109 @@
+{
+  "kind": "sopstudio/checks",
+  "pattern": "recovery",
+  "pattern_version": "1.0.0",
+  "locked": false,
+  "plan_hash": null,
+  "fingerprint": "65ebf7afe54c03797c0fe1f69c34ac85beb15458c06858b882a0d248827b92b6",
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "errors": 0,
+    "warnings": 0
+  },
+  "checks": [
+    {
+      "id": "RC-01",
+      "stage": "plan",
+      "level": "error",
+      "passed": true,
+      "field": "denominator",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "恢复分母未写清：自然失败会被混入。",
+        "en": "The recovery denominator is unstated; natural failures will leak in."
+      },
+      "why": {
+        "zh": "论文把混算自然失败列为该模式的首要失败。",
+        "en": "The paper names pooling natural failures as this pattern's main failure."
+      },
+      "paper": "Table 10 row 6"
+    },
+    {
+      "id": "RC-02",
+      "stage": "plan",
+      "level": "error",
+      "passed": true,
+      "field": "recovery_window",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "恢复窗口未声明。",
+        "en": "Recovery window not declared."
+      },
+      "why": {},
+      "paper": ""
+    },
+    {
+      "id": "RC-03",
+      "stage": "plan",
+      "level": "error",
+      "passed": true,
+      "field": "injection_design",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "故障注入设计未写：不同试次的难度会不一致。",
+        "en": "No injection design; difficulty will vary across trials."
+      },
+      "why": {},
+      "paper": ""
+    },
+    {
+      "id": "RC-04",
+      "stage": "plan",
+      "level": "warn",
+      "passed": true,
+      "field": "control_condition",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "没有无故障对照，恢复成本无法与任务难度分开。",
+        "en": "No no-fault control; recovery cost cannot be separated from task difficulty."
+      },
+      "why": {},
+      "paper": "Appendix B.2"
+    },
+    {
+      "id": "RC-05",
+      "stage": "plan",
+      "level": "warn",
+      "passed": true,
+      "field": "component_reports",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "未单列最终交付：恢复成功的试次仍可能没有交付。",
+        "en": "Final completion is not separate; a recovered trial may still not deliver."
+      },
+      "why": {},
+      "paper": ""
+    },
+    {
+      "id": "RC-06",
+      "stage": "plan",
+      "level": "error",
+      "passed": true,
+      "field": "retry_policy",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "重试与人工规则未声明。",
+        "en": "Retry and intervention rules are undeclared."
+      },
+      "why": {},
+      "paper": ""
+    }
+  ]
+}

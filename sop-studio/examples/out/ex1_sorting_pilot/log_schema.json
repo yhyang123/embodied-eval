@@ -1,0 +1,130 @@
+{
+  "kind": "sopstudio/log_schema",
+  "pattern": "instruction_grounding",
+  "pattern_version": "1.0.0",
+  "file": "episodes.jsonl",
+  "format": "one JSON object per line, UTF-8, no trailing commas",
+  "required_fields": [
+    "episode_id",
+    "first_selection_correct",
+    "pair_id",
+    "success",
+    "target_side",
+    "valid"
+  ],
+  "episode_fields": {
+    "episode_id": {
+      "type": "string",
+      "required": true,
+      "desc": "Unique trial id"
+    },
+    "pair_id": {
+      "type": "string",
+      "required": true,
+      "desc": "Pair id shared by the two commands on one layout/item pair"
+    },
+    "target_side": {
+      "type": "enum",
+      "required": true,
+      "desc": "Side the instruction points at",
+      "values": [
+        "left",
+        "right"
+      ]
+    },
+    "first_selection_correct": {
+      "type": "boolean",
+      "required": true,
+      "desc": "First stable grasp matched the command"
+    },
+    "success": {
+      "type": "boolean",
+      "required": true,
+      "desc": "Full task succeeded"
+    },
+    "valid": {
+      "type": "boolean",
+      "required": true,
+      "desc": "Whether the episode is valid (only invalid starts may be replaced)"
+    },
+    "failure_reason": {
+      "type": "string",
+      "required": false,
+      "desc": "Failure reason (no grasp, wrong grasp, placement failure)"
+    },
+    "timeout": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Timed out before grasping (counts as error)"
+    },
+    "intervention": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Human intervention occurred"
+    }
+  },
+  "counts": {
+    "valid": {
+      "expr": "valid",
+      "scope": "episode",
+      "desc": "Valid episodes"
+    },
+    "pair_id": {
+      "expr": "set(pair_id)",
+      "scope": "episode",
+      "desc": "Trials carrying a pair id (zero means paired correctness cannot be recomputed)"
+    },
+    "odd_pairs": {
+      "expr": "n != 2",
+      "scope": "group",
+      "by": "pair_id",
+      "desc": "Pairs whose member count is not 2"
+    },
+    "missing_side": {
+      "expr": "not set(target_side)",
+      "scope": "episode",
+      "desc": "Trials missing target_side"
+    },
+    "first_selection_correct": {
+      "expr": "first_selection_correct",
+      "scope": "episode",
+      "desc": "Trials with a correct first selection"
+    }
+  },
+  "metrics": [
+    {
+      "id": "selection_accuracy",
+      "label": "First-selection accuracy",
+      "kind": "mean_bool",
+      "unit": "%",
+      "where": "valid and first_selection_correct",
+      "denom": "valid"
+    },
+    {
+      "id": "paired_correctness",
+      "label": "Paired correctness",
+      "kind": "mean_bool_pair",
+      "unit": "%",
+      "where": "valid and first_selection_correct",
+      "denom": "pairs",
+      "group": "pair_id"
+    },
+    {
+      "id": "full_success",
+      "label": "Full-task success",
+      "kind": "mean_bool",
+      "unit": "%",
+      "where": "valid and success",
+      "denom": "valid"
+    },
+    {
+      "id": "side_gap",
+      "label": "Left/right first-grasp gap",
+      "kind": "group_gap",
+      "unit": "pp",
+      "where": "valid and first_selection_correct",
+      "denom": "valid",
+      "group": "target_side"
+    }
+  ]
+}

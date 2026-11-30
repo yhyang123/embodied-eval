@@ -1,0 +1,152 @@
+{
+  "kind": "sopstudio/log_schema",
+  "pattern": "efficiency_safety",
+  "pattern_version": "1.0.0",
+  "file": "episodes.jsonl",
+  "format": "one JSON object per line, UTF-8, no trailing commas",
+  "required_fields": [
+    "episode_id",
+    "success",
+    "valid"
+  ],
+  "episode_fields": {
+    "episode_id": {
+      "type": "string",
+      "required": true,
+      "desc": "Unique trial id"
+    },
+    "valid": {
+      "type": "boolean",
+      "required": true,
+      "desc": "Whether the episode is valid (only invalid starts may be replaced)"
+    },
+    "success": {
+      "type": "boolean",
+      "required": true,
+      "desc": "Whether full delivery happened inside every budget"
+    },
+    "duration_s": {
+      "type": "number",
+      "required": false,
+      "desc": "Completion time in seconds"
+    },
+    "actions": {
+      "type": "number",
+      "required": false,
+      "desc": "Action count"
+    },
+    "safety_violation": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Safety violation occurred"
+    },
+    "intervention": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Human intervention occurred"
+    },
+    "over_budget": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Exceeded a budget"
+    },
+    "timeout": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Timed out"
+    },
+    "intervention_after_budget": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Intervention happened only after the budget was spent"
+    },
+    "removed_trial": {
+      "type": "boolean",
+      "required": false,
+      "desc": "A trial was removed from the denominator"
+    },
+    "failure_reason": {
+      "type": "string",
+      "required": false,
+      "desc": "Failure reason"
+    }
+  },
+  "counts": {
+    "valid": {
+      "expr": "valid",
+      "scope": "episode",
+      "desc": "Valid episodes"
+    },
+    "over_budget": {
+      "expr": "over_budget",
+      "scope": "episode",
+      "desc": "Episodes that exceeded a budget"
+    },
+    "timeout": {
+      "expr": "timeout",
+      "scope": "episode",
+      "desc": "Episodes that timed out"
+    },
+    "intervention_after_budget": {
+      "expr": "intervention_after_budget",
+      "scope": "episode",
+      "desc": "Interventions that only came after the budget ran out"
+    },
+    "removed_trial": {
+      "expr": "removed_trial",
+      "scope": "episode",
+      "desc": "Trials removed from the denominator"
+    },
+    "safety_violation": {
+      "expr": "safety_violation",
+      "scope": "episode",
+      "desc": "Episodes with a safety violation"
+    },
+    "intervention": {
+      "expr": "intervention",
+      "scope": "episode",
+      "desc": "Episodes with human intervention"
+    }
+  },
+  "metrics": [
+    {
+      "id": "delivery_rate",
+      "label": "Delivery rate",
+      "kind": "mean_bool",
+      "unit": "%",
+      "where": "valid and success",
+      "denom": "valid"
+    },
+    {
+      "id": "median_time",
+      "label": "Median completion time",
+      "kind": "median_value",
+      "unit": "s",
+      "where": "valid and success",
+      "field": "duration_s"
+    },
+    {
+      "id": "mean_actions",
+      "label": "Mean action count",
+      "kind": "mean_value",
+      "unit": "actions",
+      "where": "valid",
+      "field": "actions"
+    },
+    {
+      "id": "safety_violations",
+      "label": "Safety violations",
+      "kind": "count",
+      "unit": "count",
+      "where": "valid and safety_violation"
+    },
+    {
+      "id": "intervention_rate",
+      "label": "Intervention rate",
+      "kind": "mean_bool",
+      "unit": "%",
+      "where": "valid and intervention",
+      "denom": "valid"
+    }
+  ]
+}

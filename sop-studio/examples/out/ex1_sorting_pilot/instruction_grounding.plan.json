@@ -1,0 +1,80 @@
+{
+  "kind": "sopstudio/plan",
+  "plan_version": 1,
+  "pattern": {
+    "id": "instruction_grounding",
+    "version": "1.0.0",
+    "title": {
+      "zh": "指令理解与目标选择",
+      "en": "Instruction grounding"
+    },
+    "rules": [
+      {
+        "id": "IG-01",
+        "stage": "plan",
+        "level": "error",
+        "when": "unset(pair_rule)"
+      },
+      {
+        "id": "IG-02",
+        "stage": "plan",
+        "level": "error",
+        "when": "unset(first_selection_rule)"
+      },
+      {
+        "id": "IG-03",
+        "stage": "plan",
+        "level": "warn",
+        "when": "side_balance_report != \"yes\""
+      },
+      {
+        "id": "IG-04",
+        "stage": "plan",
+        "level": "warn",
+        "when": "unset(holdout_rule)"
+      },
+      {
+        "id": "IG-05",
+        "stage": "log",
+        "level": "error",
+        "when": "count(pair_id) == 0"
+      },
+      {
+        "id": "IG-06",
+        "stage": "log",
+        "level": "error",
+        "when": "count(odd_pairs) > 0"
+      },
+      {
+        "id": "IG-07",
+        "stage": "log",
+        "level": "warn",
+        "when": "count(missing_side) > 0"
+      }
+    ]
+  },
+  "note": "Appendix B.1, worked design. Thresholds and counts are the paper's illustrative starting values, to be re-fixed on site.",
+  "values": {
+    "claim": "The checkpoint selects the item the spoken command names in two-item, two-tote layouts, rather than favouring one side.",
+    "hidden_mistake": "A fixed-left policy is right on 120 of 240 trials but on zero pairs; counting a nearby placement or a human-assisted finish as success hides a dropped item.",
+    "contrast_design": "Both commands from the same layout; swap item positions across layouts; counterbalance command order across the 5 layouts.",
+    "resource_decision": "build",
+    "resources": "Pilot station (amber bottle + second item, two totes). 12 item pairs x 5 layouts x 2 side assignments. One fixed checkpoint, no evaluation-time adaptation.",
+    "holdout_rule": "Reserve eligible items and phrasings before pilot fine-tuning and keep them out of checkpoint selection. Prior pretraining exposure is unknown and is recorded as unknown, not as clean.",
+    "reset_rule": "Reset to the same layout before each trial. Check reachability and reset tolerances before a pair.",
+    "horizon": "Until placement or a 30 s stop; no human intervention.",
+    "first_selection_rule": "First-grasp success means the first secured item matches the command; no grasp by the stop is incorrect.",
+    "success_predicate": "Placement success means the named item reaches the specified tote by the stop.",
+    "pair_rule": "A pair passes only if both first grasps are correct. Passing pairs divided by 120.",
+    "denominator": "120 trial pairs = 240 trials. Selection and placement successes divided by 240. First-grasp accuracy reported by target side (120 trials each) and by item; no weighted total.",
+    "side_balance_report": "yes",
+    "acceptance": 80,
+    "side_gap_max": 10,
+    "dry_run": "Dry-run separate layouts; check repeatable resets; confirm that left-only picks give one correct trial and zero passing pairs.",
+    "replacement_rule": "Replace only invalid starts using prespecified, unexposed reserves in the same stratum; valid failures stay in the denominator."
+  },
+  "unset": [],
+  "deferred": {},
+  "locked": null,
+  "history": []
+}
