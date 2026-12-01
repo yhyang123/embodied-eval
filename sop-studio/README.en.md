@@ -47,6 +47,8 @@ Only the current step is on screen. Its header shows "Step n of 5", an **Inputs*
 the bottom progress bar and the page title all follow, and the choice is stored locally so it persists across sessions. Exported artifacts use `--lang zh|en`;
 the Artifacts tab follows the current interface language. This documentation also exists in both languages — use the link at the top to switch.
 
+> **Strongly recommended: configure the LLM coach before you start filling things in.** It checks, field by field, whether your wording is rigorous (machine-checkable predicates, clean denominators, pre-declared acceptance lines) and can red-team the whole plan before locking — noticeably less rework. The coach only shapes what you write; it never judges and never enters the hash. Setup: [Optional: the model coach](#optional-the-model-coach-recommended-never-required). Everything works without it.
+
 ## Demo: one example through all five steps
 
 A usability screen of "pick-and-place policy checkpoint v3 on the 10 LIBERO-Goal pick-and-place tasks" (`basic_completion` pattern),
@@ -94,6 +96,19 @@ walked from the capability question all the way to locking and export. The anima
 | `log_schema.json` | The field contract for the run operator: which fields each episode must have, how counts are computed |
 | `episodes.example.jsonl` | A two-line skeleton sample; fill it in the same shape and `verify` can read it |
 | `checks.json` | Rule results, usable in CI and diffable against the previous version |
+
+## Resource catalog and "My resources"
+
+The "Resources and pinned versions" field in step 2 is a **declaration, not data**: what a suite provides as published, what this capability still lacks, and which commit you pin — all of it must be written by you.
+So you don't have to look it up from scratch every time, two read-only reference layers sit beside the resources input:
+
+- **Public resource catalog**: shipped with each capability pattern (`resource_catalog` in the pattern JSON), listing common suites with their version, "provides as-is" and "still missing here".
+  "Fill name" only writes the name skeleton into the input — **you still pin the version yourself**, and the reuse / extend / build decision is likewise yours; the catalog never enters the plan or its hash.
+- **My resources**: register what you already have (name required, version / commit / tag, a one-line note), edit or delete entries, and **any plan** can fill the name in with one click.
+  Kept only in this browser's localStorage — never in plan.json, never in the sha256, and never sent to the coach.
+
+Both layers only save you the looking-up and typing; they never decide for you. When a field is marked n/a / deferred, or the plan is locked, the fill buttons are disabled.
+When you extend the tool with a new capability pattern, you can ship your own public catalog with it (see [Extending: adding or modifying a capability pattern](#extending-adding-or-modifying-a-capability-pattern)).
 
 ## Three examples, three ways to read them
 
