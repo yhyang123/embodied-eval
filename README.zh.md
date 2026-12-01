@@ -1,10 +1,8 @@
 [English](README.md) | **中文**
 
-# embodied-eval-for-applications
+# 面向应用的具身操作评测
 
-论文 **《面向应用的具身操作评测：以能力为中心的综述与设计指南》**
-（Application-Oriented Evaluation of Embodied Manipulation: A Capability-Centered Review and Design Guide）
-的配套代码。
+论文 Application-Oriented Evaluation of Embodied Manipulation: A Capability-Centered Review and Design Guide 的配套代码。
 
 本仓库只发布两样东西：论文概要，以及一个可运行的工具 **[SOP Studio](sop-studio/README.md)**——
 论文 §4.3 五步评测 SOP 的实现。Python 3.10+，**无第三方依赖**；工作台是一个离线单文件 HTML，
