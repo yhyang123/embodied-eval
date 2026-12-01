@@ -15,6 +15,54 @@
     "zh": "任务会中断，且“恢复能力”本身是被评估对象，而不是被容许的例外。",
     "en": "The task gets interrupted and recovery itself is the object of measurement, not a tolerated exception."
   },
+  "resource_catalog": {
+    "field": "resources",
+    "note": {
+      "zh": "只读参考目录：各资源原样提供什么、对本能力还缺什么。点击条目仅填入名称骨架；版本与复用/扩展/新建的决策仍由你做出。目录内容不进方案与指纹。",
+      "en": "Read-only reference: what each resource provides as published and what this capability still lacks. Clicking an entry only fills the name skeleton; you still pin the version and make the reuse/extend/build decision. The catalog never enters the plan or its hash."
+    },
+    "entries": [
+      {
+        "name": { "zh": "试点工位 + 中断注入脚本", "en": "Pilot station + interruption script" },
+        "version": { "zh": "工位版本与注入脚本版本（如 v1）分别钉住", "en": "Pin the station version and the injection-script version (e.g. v1) separately" },
+        "provides": {
+          "zh": "预定义故障清单、注入时机与恢复窗口日志模板；只统计真正经历注入的试次。",
+          "en": "A pre-defined fault list, injection timing and recovery-window log template; only trials that actually received the injection count."
+        },
+        "gap": {
+          "zh": "故障类型、注入时刻与恢复窗口长度由你声明；登记到「我的资源」。",
+          "en": "You declare the fault types, injection moments and recovery-window length; register it under My resources."
+        },
+        "fill": { "zh": "试点工位 @ <版本> + 中断脚本 @ <版本>", "en": "pilot station @ <version> + interruption script @ <version>" }
+      },
+      {
+        "name": { "zh": "RoboCasa", "en": "RoboCasa" },
+        "version": { "zh": "固定任务集 commit；注入扩展另钉版本", "en": "Pin the task-set commit; version the injection extension separately" },
+        "provides": {
+          "zh": "多样任务与成功判据，可作注入的宿主任务。",
+          "en": "Diverse tasks with success predicates that can host the injection."
+        },
+        "gap": {
+          "zh": "无标准故障注入与恢复窗口日志；必须扩展并单独报告。",
+          "en": "No standard fault injection or recovery-window logging; an extension is required and reported separately."
+        },
+        "fill": { "zh": "RoboCasa @ <固定 commit> + 注入扩展 <版本>", "en": "RoboCasa @ <pinned commit> + injection extension <version>" }
+      },
+      {
+        "name": { "zh": "CALVIN", "en": "CALVIN" },
+        "version": { "zh": "固定环境 commit；注入扩展另钉版本", "en": "Pin the environment commit; version the injection extension separately" },
+        "provides": {
+          "zh": "链式任务可在中途制造中断，逐步信号可观察恢复。",
+          "en": "Chained tasks can be interrupted mid-way, and per-step signals make recovery observable."
+        },
+        "gap": {
+          "zh": "无标准注入协议；注入时机与恢复判定需自建扩展。",
+          "en": "No standard injection protocol; injection timing and recovery scoring need a custom extension."
+        },
+        "fill": { "zh": "CALVIN @ <固定 commit> + 注入扩展 <版本>", "en": "CALVIN @ <pinned commit> + injection extension <version>" }
+      }
+    ]
+  },
   "blocks": [
     {
       "step": 1,
@@ -40,6 +88,10 @@
             "zh": "恢复结论要同时含故障类型、窗口和最终完成，缺一个就退化成“没崩”。",
             "en": "A recovery claim needs the fault type, the window and final completion; drop one and it degrades into \"did not crash\"."
           },
+          "help": {
+            "zh": "一句话写全三个成分：注入的故障类型、恢复窗口的长度与起算点、最终完整交付。照示例的句式：“在指定注入下，窗口内恢复并完成交付的比例”。",
+            "en": "Put three parts in one sentence: the injected fault type, the recovery window with its start point, and final completion. Follow the placeholder's shape: the share of trials that recover within the window and complete delivery."
+          },
           "paper": "Table 10 row 6"
         },
         {
@@ -58,6 +110,10 @@
             "zh": "自然失败的选择偏差会让弱模型只遇到简单失败，从而恢复率反而更高。",
             "en": "Selection bias means the weaker policy only meets easy failures and can end up with the higher recovery rate."
           },
+          "help": {
+            "zh": "把选择偏差陷阱写具体：各模型遇到的自然失败不同，弱模型只碰上简单失败，恢复率反而可能更高。写明自然失败只作单独观察，绝不混进恢复分母。",
+            "en": "Write the selection-bias trap concretely: each policy meets its own natural failures, so a weaker one faces easier faults and can show a higher recovery rate. State that natural failures are a separate observation, never pooled into the recovery denominator."
+          },
           "paper": "Table 10 row 6; Appendix B.2"
         },
         {
@@ -75,6 +131,10 @@
           "why": {
             "zh": "注入必须可重复且同等强度，否则不同试次的恢复难度不同。",
             "en": "The injection must be repeatable and equally hard, or recovery difficulty varies by trial."
+          },
+          "help": {
+            "zh": "把故障写到另一个操作员能原样复现的程度：发生什么、在哪一步以什么条件触发、强度多大、物体或状态最终落在哪。每次注入同等强度，恢复难度才一致。",
+            "en": "Specify the fault so another operator can repeat it identically: what happens, at which step and trigger, with what intensity, and where the object or state ends up. Same injection, same difficulty, every trial."
           },
           "paper": "Appendix B.2"
         }
@@ -123,6 +183,10 @@
             "zh": "公开套件通常没有标准化注入，必须扩展并说明与原版的差异。",
             "en": "Public suites rarely ship standardized injections; extend and state the difference from the original."
           },
+          "help": {
+            "zh": "公开套件通常没有标准化注入，默认预期是扩展：在已有任务上加中断脚本，并记录与原版的差异。只有已发表协议定义了同样的注入与输出时才选复用。",
+            "en": "Expect extend: public suites rarely ship standardized injections, so add the interruption script to an existing task and record the difference from the published version. Reuse only if a published protocol already defines the same injection and outputs."
+          },
           "paper": "Section 4.2"
         },
         {
@@ -137,10 +201,78 @@
             "zh": "例：试点工位 + 中断脚本 v1",
             "en": "e.g. pilot station plus interruption script v1"
           },
+          "suggestions": ["pilot station", "RoboTwin", "LIBERO"],
           "why": {
             "zh": "注入脚本本身是资源的一部分，改脚本等于改测试。",
             "en": "The injection script is part of the resource; changing it changes the test."
+          },
+          "help": {
+            "zh": "写工位或套件名加钉死的版本，再加中断脚本自身的版本。脚本是测试的一部分，改脚本等于改故障；两个版本都要写进这段随方案进 sha256 的文字。",
+            "en": "Write the station or suite pinned to a version, plus the interruption script's own version. The script is part of the test — changing it changes the fault — so both pins go into the string hashed into the locked plan."
           }
+        },
+        {
+          "key": "holdout_policy",
+          "label": {
+            "zh": "保留集政策",
+            "en": "Holdout policy"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "zh": "无保留集",
+                "en": "No holdout"
+              }
+            },
+            {
+              "value": "fault_configs",
+              "label": {
+                "zh": "预留部分故障配置只用于最终报告",
+                "en": "Reserve fault configurations for the final report only"
+              }
+            },
+            {
+              "value": "tasks",
+              "label": {
+                "zh": "预留部分任务",
+                "en": "Reserve tasks"
+              }
+            }
+          ],
+          "why": {
+            "zh": "调恢复策略时用过的故障配置，会高估对新故障的恢复能力。",
+            "en": "Fault configurations used to tune recovery overstate recovery from new faults."
+          },
+          "help": {
+            "zh": "若故障配置或任务参与过调参，选对应政策预留一部分只用于最终报告；恢复行为完全不调参、按脚本原样注入时可选“无”。",
+            "en": "If fault configurations or tasks were used for tuning, reserve a share for the final report only. Choose none when recovery is never tuned and injection runs as scripted."
+          },
+          "paper": "Section 4.2"
+        },
+        {
+          "key": "holdout_rule",
+          "label": {
+            "zh": "保留集声明",
+            "en": "Holdout declaration"
+          },
+          "widget": "textarea",
+          "required": false,
+          "placeholder": {
+            "zh": "政策选“无”可留空；否则写明保留什么、何时冻结、谁批准改动。",
+            "en": "Leave empty when the policy is none; otherwise state what is reserved, when it freezes, and who may change it."
+          },
+          "why": {
+            "zh": "政策定了方向，声明才让它可核查：保留清单、冻结时点、批准人。",
+            "en": "The policy sets the direction; the declaration makes it auditable: the reserved list, the freeze point, the owner."
+          },
+          "help": {
+            "zh": "政策选“无”时本字段可留空。政策非“无”时，写明哪些故障配置或任务不许用于调参、清单何时冻结、谁批准改动——填的是规则声明，不是数据本身。",
+            "en": "Leave this empty when the policy is none. Otherwise state which fault configurations or tasks are barred from tuning, when the list freezes, and who may change it; it is a rule declaration, not the data."
+          },
+          "paper": "Section 4.2"
         },
         {
           "key": "control_condition",
@@ -170,6 +302,10 @@
             "zh": "没有对照，就看不出恢复成本——恢复率低可能只是任务本身难。",
             "en": "Without a control you cannot see the cost of recovery; a low rate may just be a hard task."
           },
+          "help": {
+            "zh": "选 included 表示同一任务不注入再跑一遍，把恢复成本与任务难度分开。只有记录了理由才选 none；没有对照时，低恢复率无法归因于故障。",
+            "en": "Choose included to run the same task without injection, separating recovery cost from task difficulty. Choose none only with a recorded reason; without the control a low rate cannot be attributed to the fault."
+          },
           "paper": "Appendix B.2"
         }
       ]
@@ -198,6 +334,10 @@
             "zh": "窗口从何时起算，直接改变恢复率；必须写在计划里。",
             "en": "When the window starts changes the recovery rate; put it in the plan."
           },
+          "help": {
+            "zh": "写窗口长度、起算点（从注入时刻起）以及到期后的处置：恢复记失败，试次是否继续跑向最终交付。起算点直接改变恢复率，必须显式写出。",
+            "en": "Give the window length, its start point (the injection moment), and what expiry means: recovery failed, and whether the trial continues toward final completion. The start point changes the rate; write it explicitly."
+          },
           "paper": "Appendix B.2"
         },
         {
@@ -215,6 +355,10 @@
           "why": {
             "zh": "论文要求把人工接管从恢复结果里分出来，否则“恢复成功”里混了人。",
             "en": "The paper requires intervention to be separated from recovery, or \"recovered\" includes a human."
+          },
+          "help": {
+            "zh": "写重试额度（有限或无限）和人工规则：是否允许协助，以及任何人工协助的恢复记失败并单独报告。两条都要能从日志判定。",
+            "en": "State the retry allowance, bounded or unlimited, and the human rule: whether help is permitted, and that any assisted recovery counts as failed and is reported apart. Both clauses must be decidable from the log."
           },
           "paper": "Appendix B.2"
         },
@@ -234,6 +378,10 @@
             "zh": "“回到任务”与“完成交付”是两个不同事件，合成一个会抬高分数。",
             "en": "\"Back on task\" and \"delivered\" are different events; merging them inflates the score."
           },
+          "help": {
+            "zh": "分开写两个事件：恢复（窗口内重新抓住被拿走的物体并继续）与完整成功（最终仍完成交付）。不要合并；只“回到任务”不算完整成功。",
+            "en": "Write two separate events: recovery — re-secure the removed item and resume inside the window — and full success, which still requires final delivery. Do not merge them; back-on-task alone is not complete success."
+          },
           "paper": "Appendix B.2 trial outcomes"
         },
         {
@@ -251,6 +399,10 @@
           "why": {
             "zh": "注入试次共享状态会让后来的试次继承前一次的中断。",
             "en": "Shared state lets a later trial inherit an earlier interruption."
+          },
+          "help": {
+            "zh": "写明每个注入试次独立重置到同一初始布局，不继承前一次的中断。注入本身不是重置：它在任务中途按声明的触发条件发生。",
+            "en": "State that every injected trial resets independently to the same initial layout, so none inherits a previous interruption. The injection is not a reset: it fires mid-task at the declared trigger."
           }
         }
       ]
@@ -278,6 +430,10 @@
           "why": {
             "zh": "这是论文最强调的一条：分母必须是“有过机会”的试次。",
             "en": "This is the paper's strongest requirement: the denominator must be trials that had the opportunity."
+          },
+          "help": {
+            "zh": "写机会规则：只有实际经历注入并获得恢复机会的试次进分母。自然失败与注入未生效的试次排除在外，单独报告。",
+            "en": "Write the opportunity rule: only trials that actually received the injection and had a recovery chance enter the denominator. Natural failures and trials where the injection never fired stay out and are reported apart."
           },
           "paper": "Table 10 row 6"
         },
@@ -330,6 +486,10 @@
             "zh": "五项含义不同，任何合并都会让读者无法判断是哪一环出了问题。",
             "en": "The five mean different things; any merge hides which link failed."
           },
+          "help": {
+            "zh": "recovery_success 与 final_completion 都要保持勾选——恢复成功的试次仍可能没交付。加勾恢复耗时、人工介入与自然失败，让每一环各自可读。",
+            "en": "Keep recovery_success and final_completion both selected; a recovered trial can still fail delivery. Add recovery_time, intervention and natural_failures so each link stays readable on its own."
+          },
           "paper": "Appendix B.2"
         },
         {
@@ -344,6 +504,10 @@
           "why": {
             "zh": "阈值应低于无故障成功率，否则等于要求恢复无损。",
             "en": "Keep it below the no-fault rate, or you are demanding lossless recovery."
+          },
+          "help": {
+            "zh": "填恢复成功率的通过线，在跑之前定，并保持在无故障对照成功率之下——要求持平等于要求恢复无损。数值由部署方决定，工具不代填。",
+            "en": "Enter the pass bar for recovery success before the run, keeping it below the no-fault control rate — parity would demand lossless recovery. The deploying team sets the number; nothing is prefilled."
           }
         }
       ]
@@ -372,6 +536,10 @@
             "zh": "注入没生效却在算恢复率，是最隐蔽的一类错误。",
             "en": "Computing recovery on trials where the injection never fired is the quietest kind of error."
           },
+          "help": {
+            "zh": "描述脚本化核验：注入确实在声明的触发点发生、时间戳正确、未注入的试次没有进恢复分母。同时确认晚注入会被标记出来。",
+            "en": "Describe the scripted verification: the injection fires at the declared trigger, the timestamp is right, and uninjected trials stay out of the recovery denominator. Also confirm late injections get flagged."
+          },
           "paper": "Section 4.3"
         },
         {
@@ -389,6 +557,10 @@
           "why": {
             "zh": "替换恢复失败会直接把最难的情况删掉。",
             "en": "Replacing recovery failures deletes exactly the hardest cases."
+          },
+          "help": {
+            "zh": "列出仅有的可替换情形：注入未生效，或初始状态按声明检查无效。恢复失败是最难的情况，绝不替换；把这条禁令明确写出来。",
+            "en": "List the only replaceable cases: the injection did not fire, or the start was invalid per the declared check. Recovery failures, the hardest cases, are never replaced; write the prohibition explicitly."
           }
         }
       ]
@@ -512,6 +684,18 @@
         "zh": "重试与人工规则未声明。",
         "en": "Retry and intervention rules are undeclared."
       }
+    },
+    {
+      "id": "RC-07",
+      "level": "error",
+      "stage": "plan",
+      "field": "holdout_rule",
+      "when": "set(holdout_policy) and holdout_policy != \"none\" and unset(holdout_rule)",
+      "message": {
+        "zh": "已选保留政策但不是“无”：声明必须写明保留什么、何时冻结、谁批准改动。",
+        "en": "A holdout policy other than none is chosen: the declaration must state what is reserved, when it freezes, and who may change it."
+      },
+      "paper": "Section 4.2"
     },
     {
       "id": "RC-L1",

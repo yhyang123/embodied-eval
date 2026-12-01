@@ -1,0 +1,2 @@
+{"episode_id":"ep-0001","valid":true,"success":true,"failure_reason":"","timeout":false,"intervention":false,"safety_violation":false,"chain_id":"chain-1"}
+{"episode_id":"ep-0002","valid":true,"success":false,"failure_reason":"<why it failed>","timeout":false,"intervention":false,"safety_violation":false,"chain_id":""}

@@ -15,6 +15,54 @@
     "zh": "论文或发布同时给出仿真与真机结果，读者需要知道迁移差距有多大、是否值得信。",
     "en": "A paper or release reports both simulation and real results, and a reader needs to know how large the transfer gap is and whether to trust it."
   },
+  "resource_catalog": {
+    "field": "resources",
+    "note": {
+      "zh": "只读参考目录：各资源原样提供什么、对本能力还缺什么。点击条目仅填入名称骨架；版本与复用/扩展/新建的决策仍由你做出。目录内容不进方案与指纹。",
+      "en": "Read-only reference: what each resource provides as published and what this capability still lacks. Clicking an entry only fills the name skeleton; you still pin the version and make the reuse/extend/build decision. The catalog never enters the plan or its hash."
+    },
+    "entries": [
+      {
+        "name": { "zh": "SIMPLER · Google 机器人任务集", "en": "SIMPLER · Google robot task set" },
+        "version": { "zh": "固定 SIMPLER 环境 commit 与任务集版本", "en": "Pin the SIMPLER environment commit and task-set version" },
+        "provides": {
+          "zh": "与真实 Google 机器人任务对齐的仿真任务与判据，适合做 sim 侧。",
+          "en": "Simulated tasks and predicates aligned with the real Google robot tasks; a good sim side."
+        },
+        "gap": {
+          "zh": "只覆盖仿真侧；真实侧工位、任务配对与动作预算对齐要自配。",
+          "en": "Sim side only; the real station, task pairing and action-budget alignment must be provided by you."
+        },
+        "fill": { "zh": "SIMPLER @ <固定 commit>", "en": "SIMPLER @ <pinned commit>" }
+      },
+      {
+        "name": { "zh": "试点工位（真实侧）", "en": "Pilot station (real side)" },
+        "version": { "zh": "真实侧任务清单版本 + 控制器接口版本", "en": "Real-side task-list version plus controller-interface version" },
+        "provides": {
+          "zh": "真实执行域的任务、控制器接口与动作预算记录，与 sim 任务一一配对。",
+          "en": "Real-domain tasks, controller interface and action-budget records, paired one-to-one with the sim tasks."
+        },
+        "gap": {
+          "zh": "配对清单、接口与预算一致性检查由你声明并钉版本；登记到「我的资源」。",
+          "en": "You declare and version the pairing list and interface/budget consistency checks; register it under My resources."
+        },
+        "fill": { "zh": "试点工位 @ <真实侧任务清单版本>", "en": "pilot station @ <real-side task-list version>" }
+      },
+      {
+        "name": { "zh": "LIBERO", "en": "LIBERO" },
+        "version": { "zh": "固定到发布 tag 或 commit", "en": "Pin a release tag or commit" },
+        "provides": {
+          "zh": "仿真任务与成功判据齐全。",
+          "en": "A complete simulated task set with success predicates."
+        },
+        "gap": {
+          "zh": "无对应真实工位任务；单独用它构不成 sim/real 配对，只能作仿真侧参考。",
+          "en": "No matching real-station tasks; alone it cannot form sim/real pairs and serves only as a sim-side reference."
+        },
+        "fill": { "zh": "LIBERO @ <固定 commit>", "en": "LIBERO @ <pinned commit>" }
+      }
+    ]
+  },
   "blocks": [
     {
       "step": 1,
@@ -40,6 +88,10 @@
             "zh": "不写“匹配前提”的迁移结论无法与“换了更简单任务”区分。",
             "en": "A transfer claim without the matching premise cannot be told apart from \"we used an easier task\"."
           },
+          "help": {
+            "zh": "结论句分两部分写：匹配前提（任务、目标、动作预算保持一致）和允许的实机相对仿真下降幅度。两部分都要出现在句子里，参照示例的形态，否则无法与“换了更容易的任务”区分。",
+            "en": "Write the claim in two parts: the matching premise (tasks, goals and action budget held fixed) and the permitted size of the real-versus-sim drop. Both parts belong in the sentence itself, as in the placeholder, or the claim cannot be told from switching to easier tasks."
+          },
           "paper": "Table 10 row 8"
         },
         {
@@ -58,6 +110,10 @@
             "zh": "两域任务不匹配时，差值测的是任务难度差，不是迁移。",
             "en": "When the task pools differ, the difference measures task difficulty, not transfer."
           },
+          "help": {
+            "zh": "点名小差距可能造假的方式：两域任务池或判据不同、实机只跑仿真里最容易的子集、实机侧悄悄微调。每一条都应对应到后面某个字段（配对规则、共用判据、适配预算）来堵住。",
+            "en": "Name the ways a small gap could be fake: different task pools or predicates across domains, only the easiest sim subset on hardware, or silent fine-tuning on the real side. Each item should be blocked by a later field — pairing, shared predicate, adaptation budget."
+          },
           "paper": "Table 10 row 8; Section 4.1"
         },
         {
@@ -75,6 +131,10 @@
           "why": {
             "zh": "同时改了接口，就无法说清差距来自迁移还是来自重新调参。",
             "en": "Changing the interface too makes the gap unattributable between transfer and re-tuning."
+          },
+          "help": {
+            "zh": "枚举变的是什么（只有执行域）与不变的是什么（观测、动作接口、控制频率、预算）。若确实还有别的要变，在这里逐项列出，差距的归因才诚实。",
+            "en": "Enumerate what changes — the execution domain only — and what stays fixed: observations, action interface, control rate, budget. If anything else must change, list it here explicitly so the gap stays attributable."
           },
           "paper": "Table 10 row 8"
         }
@@ -123,6 +183,10 @@
             "zh": "补齐真机侧是常见做法，但必须写清哪一侧是新增的。",
             "en": "Adding the real side is common, but say which side is new."
           },
+          "help": {
+            "zh": "只有已发表的 sim/real 配对同时覆盖你的任务、且两侧设置与输出都匹配时才选复用。只有仿真侧就选扩展，并写明实机侧是新增的；两侧都不合适就新建。",
+            "en": "Reuse only when a published sim/real pairing covers your tasks with matching settings and outputs on both sides. If only the sim side exists, extend and mark the real side as new; build when neither side fits."
+          },
           "paper": "Section 4.2"
         },
         {
@@ -137,10 +201,78 @@
             "zh": "例：SIMPLER Google 任务集 + 对应真机工位",
             "en": "e.g. SIMPLER Google task set plus the corresponding hardware station"
           },
+          "suggestions": ["SIMPLER", "pilot station"],
           "why": {
             "zh": "两域各自的版本都要固定，缺一侧就无法复核配对。",
             "en": "Both domains need pinned versions; a missing side makes the pairing unverifiable."
+          },
+          "help": {
+            "zh": "两侧都要写“名称 + 钉死版本”：仿真套件加固定 commit/tag，实机工位加任务清单及其版本。任何一侧不钉版本，配对就不可核验；这段文字随方案进 sha256。",
+            "en": "Name and pin both sides: the sim suite at a fixed commit or tag, and the hardware station with its task list and version. One unpinned side makes the pairing unverifiable; the string is hashed into the locked plan."
           }
+        },
+        {
+          "key": "holdout_policy",
+          "label": {
+            "zh": "保留集政策",
+            "en": "Holdout policy"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "zh": "无保留集",
+                "en": "No holdout"
+              }
+            },
+            {
+              "value": "pairs",
+              "label": {
+                "zh": "预留部分任务对只用于最终报告",
+                "en": "Reserve task pairs for the final report only"
+              }
+            },
+            {
+              "value": "tasks",
+              "label": {
+                "zh": "预留部分任务",
+                "en": "Reserve tasks"
+              }
+            }
+          ],
+          "why": {
+            "zh": "用于适配或调参的配对任务，不能再证明迁移。",
+            "en": "Paired tasks used for adaptation or tuning can no longer demonstrate transfer."
+          },
+          "help": {
+            "zh": "若配对任务参与过标定之外的适配或调参，选对应政策预留一部分只用于最终报告；零适配、按已发表配对原样跑时可选“无”。",
+            "en": "If paired tasks saw adaptation or tuning beyond calibration, reserve a share for the final report only. Choose none for zero adaptation on the published pairing."
+          },
+          "paper": "Section 4.2"
+        },
+        {
+          "key": "holdout_rule",
+          "label": {
+            "zh": "保留集声明",
+            "en": "Holdout declaration"
+          },
+          "widget": "textarea",
+          "required": false,
+          "placeholder": {
+            "zh": "政策选“无”可留空；否则写明保留什么、何时冻结、谁批准改动。",
+            "en": "Leave empty when the policy is none; otherwise state what is reserved, when it freezes, and who may change it."
+          },
+          "why": {
+            "zh": "政策定了方向，声明才让它可核查：保留清单、冻结时点、批准人。",
+            "en": "The policy sets the direction; the declaration makes it auditable: the reserved list, the freeze point, the owner."
+          },
+          "help": {
+            "zh": "政策选“无”时本字段可留空。政策非“无”时，写明哪些任务对或任务不许用于适配/调参、配对表何时冻结、谁批准改动——填的是规则声明，不是数据本身。",
+            "en": "Leave this empty when the policy is none. Otherwise state which pairs or tasks are barred from adaptation or tuning, when the pairing table freezes, and who may change it; it is a rule declaration, not the data."
+          },
+          "paper": "Section 4.2"
         },
         {
           "key": "pairing_rule",
@@ -157,6 +289,10 @@
           "why": {
             "zh": "配对是整份计划的核心；靠任务名相似不算配对。",
             "en": "Pairing is the core of the plan; similar task names are not a pairing."
+          },
+          "help": {
+            "zh": "写逐任务的配对标准：同一目标物、同一容器、同一初始布局族、同一指令文本。写明配对如何标识（pair_id）、配对表存放在哪。任务名字相近不等于配对。",
+            "en": "Write the one-to-one criterion per task: same target object, container, initial-layout family and instruction text. State how pairs are identified (a pair id) and where the pairing table lives; similar task names are not a pairing."
           },
           "paper": "Table 10 row 8"
         },
@@ -188,6 +324,10 @@
             "zh": "把无配对的试次混进任一域，都会让差值失去意义。",
             "en": "Mixing unpaired trials into either domain makes the difference meaningless."
           },
+          "help": {
+            "zh": "选 excluded 表示未配对试次不进差值但要计数；选 reported_apart 表示作为单独观察发布。无论选哪个，它们都不能进配对差值；在跑之前决定，不要等看到哪些试次缺配对再定。",
+            "en": "Choose excluded to keep unpaired trials out of the gap while counting them, or reported_apart to publish them separately. Either way they never enter the paired difference; decide before the run, not after seeing which trials lack partners."
+          },
           "paper": "Table 10 row 8"
         }
       ]
@@ -216,6 +356,10 @@
             "zh": "微调过的“迁移”测的是适配预算，不是策略本身。",
             "en": "After fine-tuning, the measured quantity is the adaptation budget, not the policy."
           },
+          "help": {
+            "zh": "逐项列出实机侧允许什么（如相机标定、一次光照校准）与禁止什么（重训、微调、重调提示）。没列出的一律视为禁止；每个允许项要有次数或时长上限。",
+            "en": "List exactly what hardware-side adaptation is allowed, such as camera calibration or one lighting pass, and what is forbidden: retraining, fine-tuning, retuning. Anything unlisted is forbidden; give each allowed item a bounded count or duration."
+          },
           "paper": "Table 10 row 8; Appendix B.2"
         },
         {
@@ -233,6 +377,10 @@
           "why": {
             "zh": "判据不同则两域数字不可减。",
             "en": "Different predicates make the two numbers non-subtractable."
+          },
+          "help": {
+            "zh": "写一个两域共用的判据：同一容纳关系、同一静置时长、同一判定方式。实机独有的观测单独列出，并写明不进判据。两套判据的数字不能相减。",
+            "en": "Write one predicate shared by both domains: the same containment relation and settle time, judged identically. List hardware-only observations separately and keep them out of the predicate; two predicates make the numbers non-subtractable."
           },
           "paper": "Table 10 row 8"
         },
@@ -252,6 +400,10 @@
             "zh": "真机样本通常更少，不写样本量会把噪声读成迁移差距。",
             "en": "Hardware samples are usually fewer; without sample sizes noise reads as transfer gap."
           },
+          "help": {
+            "zh": "写每任务每域的计划试次数，并承诺报告差距时同时给出两侧样本量。数量不等可以，但必须声明；实机样本量不写出来，噪声就会被读成迁移差距。",
+            "en": "State the planned trials per task per domain and commit to reporting both sample sizes with the gap. Unequal counts are acceptable if declared; an unstated hardware sample size lets noise read as transfer gap."
+          },
           "paper": "Appendix B.2"
         },
         {
@@ -269,6 +421,10 @@
           "why": {
             "zh": "两域初始状态不对应，差值是初始条件差。",
             "en": "Mismatched initial states make the difference an initial-condition artifact."
+          },
+          "help": {
+            "zh": "写各域内部独立重置，以及初始布局族如何跨域一一对应。目标是每对试次的起始条件匹配，不是物理位姿完全相同；写对应规则，不要只写“每次都重置”。",
+            "en": "Describe independent resets within each domain and how initial-layout families correspond one to one across domains. The goal is matched starting conditions per pair, not identical physical poses; write the correspondence rule, not just \"reset each time\"."
           }
         }
       ]
@@ -296,6 +452,10 @@
           "why": {
             "zh": "配对指标的分母是“对”，不是任一侧的试次数。",
             "en": "The paired metric is over pairs, not over trials on either side."
+          },
+          "help": {
+            "zh": "分两行写：各域成功率除以本域有效试次数；配对差值只用两侧都有效的配对，单位是“对”。一侧无效的试次会使整对退出差值计算。",
+            "en": "Write two lines: per-domain rates over each domain's valid trials, and the paired gap over pairs valid on both sides, with the pair as the unit. A trial invalid on one side removes its pair from the gap."
           },
           "paper": "Table 10 row 8"
         },
@@ -348,6 +508,10 @@
             "zh": "排序一致性是独立结论：差距小不等于名次一致。",
             "en": "Ordering is a separate claim; a small gap does not imply the same ranking."
           },
+          "help": {
+            "zh": "至少勾选仿真成功、实机成功与差距；要声称仿真排序与实机一致就加勾排序，要留暴露记录就加勾适配。排序是另一个结论，小差距推不出排序一致。",
+            "en": "Select sim success, real success and the gap at minimum; add ordering if you will claim sim ranks policies as hardware does, and adaptation to keep exposure on record. Ordering is a separate claim; a small gap does not imply it."
+          },
           "paper": "Table 10 row 8"
         },
         {
@@ -362,6 +526,10 @@
           "why": {
             "zh": "差距上限要在看真机结果之前定下，否则会事后放宽。",
             "en": "Fix the gap ceiling before seeing hardware results, or it will be loosened afterwards."
+          },
+          "help": {
+            "zh": "填配对迁移差距的上限（百分点），由部署方在看到任何实机结果之前定死。工具不代填；不要拿试点差距反推这个数。",
+            "en": "Enter the ceiling on the paired transfer gap in percentage points, fixed by the deploying team before any hardware results are seen. Nothing is prefilled; do not back-fit it to a pilot gap."
           }
         }
       ]
@@ -390,6 +558,10 @@
             "zh": "配对表错位是这类计划最常见也最难发现的错误。",
             "en": "A misaligned pairing table is the most common and least visible error here."
           },
+          "help": {
+            "zh": "描述用脚本策略在两域各走一遍，逐行核对配对表：每个仿真试次恰有一个实机对应，未配对的被排除并计数。发现错位先修再锁定。",
+            "en": "Describe a scripted-policy pass through both domains that checks the pairing table line by line: every sim trial has exactly one real counterpart, unpaired trials are excluded and counted. Fix misalignment before locking."
+          },
           "paper": "Section 4.3"
         },
         {
@@ -407,6 +579,10 @@
           "why": {
             "zh": "替换策略失败会系统性缩小迁移差距。",
             "en": "Replacing policy failures systematically shrinks the transfer gap."
+          },
+          "help": {
+            "zh": "把硬件故障（可替换、留痕、整对按配对规则处理）与策略失败（绝不替换）分开写。给出硬件故障的判定清单，“机器人掉了”不能事后随意归入。",
+            "en": "Separate hardware faults — replaceable and logged, with the pair handled per the pairing rule — from policy failures, which are never replaced. Define what counts as a hardware fault so a drop cannot be reclassified after the fact."
           }
         }
       ]
@@ -520,6 +696,18 @@
         "zh": "分母里没提配对单位：成对指标的分母应为“对”。",
         "en": "The denominator does not mention pairs; the paired metric should be over pairs."
       }
+    },
+    {
+      "id": "SR-06",
+      "level": "error",
+      "stage": "plan",
+      "field": "holdout_rule",
+      "when": "set(holdout_policy) and holdout_policy != \"none\" and unset(holdout_rule)",
+      "message": {
+        "zh": "已选保留政策但不是“无”：声明必须写明保留什么、何时冻结、谁批准改动。",
+        "en": "A holdout policy other than none is chosen: the declaration must state what is reserved, when it freezes, and who may change it."
+      },
+      "paper": "Section 4.2"
     },
     {
       "id": "SR-L1",

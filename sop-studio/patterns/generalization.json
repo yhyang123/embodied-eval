@@ -15,6 +15,54 @@
     "zh": "要回答“换到没见过的 X 还会不会”，且训练暴露和适配预算需要写清。",
     "en": "When the question is \"does it still work on unseen X\", and training exposure plus adaptation budget must be on the record."
   },
+  "resource_catalog": {
+    "field": "resources",
+    "note": {
+      "zh": "只读参考目录：各资源原样提供什么、对本能力还缺什么。点击条目仅填入名称骨架；版本与复用/扩展/新建的决策仍由你做出。目录内容不进方案与指纹。",
+      "en": "Read-only reference: what each resource provides as published and what this capability still lacks. Clicking an entry only fills the name skeleton; you still pin the version and make the reuse/extend/build decision. The catalog never enters the plan or its hash."
+    },
+    "entries": [
+      {
+        "name": { "zh": "LIBERO 迁移切分（Object/Layout/Goal）", "en": "LIBERO transfer splits (Object/Layout/Goal)" },
+        "version": { "zh": "固定 commit 并记录所用切分与去重规则版本", "en": "Pin the commit and record the split and dedup-rule version" },
+        "provides": {
+          "zh": "官方的单轴迁移切分，seen/unseen 任务天然分组。",
+          "en": "Official single-axis transfer splits with seen/unseen tasks already grouped."
+        },
+        "gap": {
+          "zh": "需自查训练暴露与去重；无法核实的暴露记 unknown，不能宣称干净切分。",
+          "en": "Training exposure and dedup must be verified by you; record unverifiable exposure as unknown instead of claiming a clean split."
+        },
+        "fill": { "zh": "LIBERO <切分名> @ <固定 commit>", "en": "LIBERO <split> @ <pinned commit>" }
+      },
+      {
+        "name": { "zh": "CALVIN ABC→D", "en": "CALVIN ABC→D" },
+        "version": { "zh": "固定环境 commit 与评测协议版本", "en": "Pin the environment commit and evaluation-protocol version" },
+        "provides": {
+          "zh": "训练环境 A/B/C 与评测环境 D 的场景轴对照。",
+          "en": "A scene-axis contrast between training environments A/B/C and evaluation environment D."
+        },
+        "gap": {
+          "zh": "只覆盖场景轴；其他轴（物体/位置/任务）需另行设计。",
+          "en": "Scene axis only; other axes (object/position/task) need a separate design."
+        },
+        "fill": { "zh": "CALVIN ABC→D @ <固定 commit>", "en": "CALVIN ABC→D @ <pinned commit>" }
+      },
+      {
+        "name": { "zh": "试点工位 · 单轴保留模板", "en": "Pilot station · single-axis holdout template" },
+        "version": { "zh": "保留清单版本 + 暴露记录表版本", "en": "Holdout-list version plus exposure-record version" },
+        "provides": {
+          "zh": "单轴 seen/unseen 任务清单模板与训练暴露记录表。",
+          "en": "A single-axis seen/unseen task-list template and a training-exposure record sheet."
+        },
+        "gap": {
+          "zh": "留出哪个轴、匹配规则与冻结时点由你声明；登记到「我的资源」。",
+          "en": "You declare the held-out axis, matching rules and freeze point; register it under My resources."
+        },
+        "fill": { "zh": "试点工位 @ <单轴保留清单版本>", "en": "pilot station @ <single-axis holdout list version>" }
+      }
+    ]
+  },
   "blocks": [
     {
       "step": 1,
@@ -39,6 +87,10 @@
           "why": {
             "zh": "泛化结论必须带轴和幅度，否则只是形容词。",
             "en": "A generalization claim needs an axis and a magnitude or it is only an adjective."
+          },
+          "help": {
+            "zh": "一句话写明留出的轴和相对匹配 seen 任务允许的差距，参照示例的未见物体句式。没有轴和幅度的“泛化好”不是本方案能检验的结论。",
+            "en": "Name the held-out axis and the permitted gap to matched seen tasks in one sentence, like the placeholder's unseen-object form. \"Generalizes well\" without an axis and a magnitude is not testable here."
           },
           "paper": "Section 4.1"
         },
@@ -91,6 +143,10 @@
             "zh": "轴选定后，其他因素在 seen/unseen 两侧必须匹配。",
             "en": "Once the axis is chosen, everything else must be matched across seen and unseen."
           },
+          "help": {
+            "zh": "选你要留出的那一个轴，其余因素在 seen/unseen 两侧必须保持匹配。只有实在无法隔离单轴时才选组合，且此时归因说明变为必填。",
+            "en": "Pick the single axis to hold out; everything else stays matched between seen and unseen. Choose combination only when no single axis can be isolated, and then the attribution note is mandatory."
+          },
           "paper": "Table 10 row 3"
         },
         {
@@ -108,6 +164,10 @@
           "why": {
             "zh": "组合轴本身不产生结论；不写归因，读者只能把它当成一个混合数字。",
             "en": "A combination axis produces no conclusion by itself; without a note it is only a blended number."
+          },
+          "help": {
+            "zh": "仅在选了组合轴时填：结果归给哪个能力、依据是什么、这个混合数字说明不了什么。写不出归因，就把组合拆成几份单轴方案。",
+            "en": "Only for a combination axis: state which capability the result is attributed to and why, and what the blended number cannot tell you. If attribution cannot be written, split into single-axis plans instead."
           },
           "paper": "Table 10 row 3"
         }
@@ -156,6 +216,10 @@
             "zh": "套件自带 split 但未说明去重时，仍需要扩展去重与暴露记录。",
             "en": "A shipped split without dedup still needs extension for dedup and exposure records."
           },
+          "help": {
+            "zh": "套件自带 split 且与你的训练数据的去重有文档可查，才选复用。自带 split 但去重不明仍要扩展：补去重核查与暴露记录，并写明差异。",
+            "en": "Reuse only if the suite ships splits with documented dedup against your training data. A shipped split with unknown dedup still needs extension: add the dedup check and exposure records, and note the difference."
+          },
           "paper": "Section 4.2"
         },
         {
@@ -170,10 +234,78 @@
             "zh": "例：LIBERO 原始 transfer split，固定 commit",
             "en": "e.g. LIBERO's original transfer split at a pinned commit"
           },
+          "suggestions": ["LIBERO", "CALVIN", "RoboCasa"],
           "why": {
             "zh": "LRU 流速与场景漂移都会改变 unseen 的含义。",
             "en": "Rates and scene drift both change what unseen means."
+          },
+          "help": {
+            "zh": "写套件与 split 名加固定 commit/tag，再加上在任何适配之前冻结的 seen/unseen 清单及其版本。split 身份是测试的一部分：场景漂移或重新生成清单都会改变 unseen 的含义；这段文字随方案进 sha256。",
+            "en": "Write the suite and split at a pinned commit or tag, plus the version of your seen/unseen lists frozen before any adaptation. The split identity is part of the test: scene drift or a regenerated list changes what unseen means; the string is hashed into the locked plan."
           }
+        },
+        {
+          "key": "holdout_policy",
+          "label": {
+            "zh": "保留集政策",
+            "en": "Holdout policy"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "zh": "无保留（unseen 由暴露记录支撑）",
+                "en": "None (unseen backed by the exposure record)"
+              }
+            },
+            {
+              "value": "split",
+              "label": {
+                "zh": "任何适配之前冻结 seen/unseen 切分",
+                "en": "Freeze the seen/unseen split before any adaptation"
+              }
+            },
+            {
+              "value": "objects",
+              "label": {
+                "zh": "预留部分物体只用于最终报告",
+                "en": "Reserve objects for the final report only"
+              }
+            }
+          ],
+          "why": {
+            "zh": "unseen 的可信度取决于切分在适配之前冻结，而不是事后划分。",
+            "en": "Unseen is credible only if the split freezes before adaptation, not after the fact."
+          },
+          "help": {
+            "zh": "有适配预算时通常选冻结切分：seen/unseen 清单在任何适配之前定稿并带版本。零样本且用已发表 split 时可选“无”，unseen 身份由暴露记录支撑。",
+            "en": "With an adaptation budget, freeze the split: seen/unseen lists are final and versioned before any adaptation. Choose none for zero-shot on a published split, where the exposure record backs unseen status."
+          },
+          "paper": "Section 4.2"
+        },
+        {
+          "key": "holdout_rule",
+          "label": {
+            "zh": "保留集声明",
+            "en": "Holdout declaration"
+          },
+          "widget": "textarea",
+          "required": false,
+          "placeholder": {
+            "zh": "政策选“无”可留空；否则写明保留什么、何时冻结、谁批准改动。",
+            "en": "Leave empty when the policy is none; otherwise state what is reserved, when it freezes, and who may change it."
+          },
+          "why": {
+            "zh": "政策定了方向，声明才让它可核查：保留清单、冻结时点、批准人。",
+            "en": "The policy sets the direction; the declaration makes it auditable: the reserved list, the freeze point, the owner."
+          },
+          "help": {
+            "zh": "政策选“无”时本字段可留空。政策非“无”时，写明切分或物体清单的内容与版本、在任何适配之前何时冻结、谁批准改动——填的是规则声明，不是数据本身。",
+            "en": "Leave this empty when the policy is none. Otherwise state the split or object list and its version, when it freezes before any adaptation, and who may change it; it is a rule declaration, not the data."
+          },
+          "paper": "Section 4.2"
         },
         {
           "key": "exposure_record",
@@ -190,6 +322,10 @@
           "why": {
             "zh": "没有暴露记录，unseen 只是名字上的 unseen。",
             "en": "Without an exposure record, unseen is unseen in name only."
+          },
+          "help": {
+            "zh": "列出检查点在训练或适配中见过的任务、物体与场景，或写明这份记录存放何处。无法核实的一律记 unknown，不记 clean；“大概没见过”不是暴露记录。",
+            "en": "List the tasks, objects and scenes seen in training or adaptation, or cite where that record lives. Mark anything unverifiable as unknown, never as clean; \"probably not seen\" is not a record."
           },
           "paper": "Section 4.2"
         },
@@ -208,6 +344,10 @@
           "why": {
             "zh": "允许在目标域上调参时，泛化差距会被适配吃掉，必须声明。",
             "en": "If target-domain tuning is allowed, adaptation absorbs the gap; declare it."
+          },
+          "help": {
+            "zh": "写零样本，或写清确切额度：多少条演示或试次、是否更新权重、允许调什么。预算不声明，目标域调参就会把要测的差距吃掉。",
+            "en": "State zero-shot, or the exact allowance: how many demos or trials, whether weights update, what may be tuned. An unstated budget lets target-domain tuning absorb the gap you meant to measure."
           },
           "paper": "Section 4.2"
         }
@@ -237,6 +377,10 @@
             "zh": "初始状态分布不同时，差距里混进了难度差。",
             "en": "Unequal start distributions fold a difficulty difference into the gap."
           },
+          "help": {
+            "zh": "写明每条 episode 独立重置，seen 与 unseen 共用同一初始状态分布。若 unseen 确需不同的起点范围，写明原因及难度如何保持匹配，否则差距里混着难度差。",
+            "en": "State independent resets per episode and one shared initial-state distribution for seen and unseen. If unseen needs different start ranges, say why and how difficulty stays matched; otherwise the gap includes a difficulty difference."
+          },
           "paper": "Section 3.2"
         },
         {
@@ -254,6 +398,10 @@
           "why": {
             "zh": "时限不同，seen/unseen 不可比。",
             "en": "Different horizons make the two sides incomparable."
+          },
+          "help": {
+            "zh": "写两侧原样共用的同一时限及其停止语义。不要以“unseen 更难”为由给它加时；时限不同，两侧就不可比。",
+            "en": "Give one horizon used identically on both sides, with its stop semantics. Do not grant unseen extra time \"because it is harder\"; unequal horizons make the sides incomparable."
           }
         },
         {
@@ -271,6 +419,10 @@
           "why": {
             "zh": "判据变化会把泛化差距变成评分口径差。",
             "en": "A changed predicate turns the gap into a scoring difference."
+          },
+          "help": {
+            "zh": "写与 seen 任务相同的目标状态判据，原样套用到 unseen。任何放宽都会把泛化差距变成评分口径差。",
+            "en": "Write the same goal-state predicate as the seen tasks, applied unchanged to unseen. Any relaxation turns the generalization gap into a scoring difference."
           }
         },
         {
@@ -288,6 +440,10 @@
           "why": {
             "zh": "没有配对的 seen 基线，差距无法计算。",
             "en": "Without a matched seen baseline there is no gap to compute."
+          },
+          "help": {
+            "zh": "写每个 unseen 任务如何配到同类 seen 任务：指令结构与难度可比，除留出轴外全部匹配。任务轴与场景轴尤其需要这条规则，它们最容易连带改变难度。",
+            "en": "Write how each unseen task gets a seen counterpart of the same kind: comparable instruction structure and difficulty, everything but the held-out axis matched. Task and scene axes need this most, since they easily smuggle in difficulty changes."
           },
           "paper": "Table 10 row 3"
         }
@@ -316,6 +472,10 @@
           "why": {
             "zh": "合并分母会把两个不同条件压成一个数。",
             "en": "A pooled denominator collapses two conditions into one number."
+          },
+          "help": {
+            "zh": "写明 seen 与 unseen 各除以自己一侧的有效试次数，绝不合并。写成两个分句，读者才不会把差距误读成一个混合成功率。",
+            "en": "State that seen and unseen rates each divide by their own valid trial counts, never pooled. Write two clauses so the gap cannot be mistaken for one mixed rate."
           }
         },
         {
@@ -353,6 +513,10 @@
             "zh": "论文要求分轴报告；把组合轴结果说成单轴泛化是常见误读。",
             "en": "The paper requires per-axis reporting; reading a combination-axis result as single-axis is a common misread."
           },
+          "help": {
+            "zh": "per_axis 与 gap 保持勾选；只要存在目标域额度就加勾 adaptation，让差距与数据量、更新方式并排可读。组合结果绝不能当单轴泛化发布。",
+            "en": "Keep per_axis and gap selected; add adaptation whenever any target-domain allowance exists, so the gap is read next to the data volume and update mode. Never present a combination result as single-axis."
+          },
           "paper": "Table 10 row 3"
         },
         {
@@ -367,6 +531,10 @@
           "why": {
             "zh": "差距阈值必须预先声明，且两侧样本量要够支撑它。",
             "en": "The gap threshold must be declared and the samples must be large enough to support it."
+          },
+          "help": {
+            "zh": "填 seen 减 unseen 的最大可接受差距（百分点），在跑之前声明，且两侧样本量要足以支撑这个数。工具不代填。",
+            "en": "Enter the maximum acceptable seen-minus-unseen gap in percentage points, declared before the run, with both sample sizes large enough to support it. The number is never prefilled."
           }
         }
       ]
@@ -395,6 +563,10 @@
             "zh": "split 泄漏通常发生在脚本读错文件，而不是设计错。",
             "en": "Split leakage usually happens because the script reads the wrong file, not because the design was wrong."
           },
+          "help": {
+            "zh": "描述泄漏核查：把 split 清单与训练/暴露记录做差集比对，并确认评估脚本读的就是声明的那份清单文件。多数 split 泄漏是读错文件，不是设计错。",
+            "en": "Describe the leakage check: diff the split lists against the training and exposure records, and verify the evaluation script reads the declared list file. Most leakage is a wrong file path, not a wrong design."
+          },
           "paper": "Section 4.3"
         },
         {
@@ -412,6 +584,10 @@
           "why": {
             "zh": "只替换一侧会系统性改变差距。",
             "en": "Replacing on one side only shifts the gap systematically."
+          },
+          "help": {
+            "zh": "写一条两侧原样共用的规则：只替换预先声明的无效起点，有效失败保留。只替换一侧会系统性地移动差距。",
+            "en": "State one rule applied identically to both sides: only pre-declared invalid starts are replaced, valid failures stay. Replacing on one side only shifts the gap systematically."
           }
         }
       ]
@@ -513,6 +689,18 @@
         "zh": "任务或场景轴最容易连带改变难度，需要匹配规则。",
         "en": "Task and scene axes most easily change difficulty; a matching rule is needed."
       }
+    },
+    {
+      "id": "GE-06",
+      "level": "error",
+      "stage": "plan",
+      "field": "holdout_rule",
+      "when": "set(holdout_policy) and holdout_policy != \"none\" and unset(holdout_rule)",
+      "message": {
+        "zh": "已选保留政策但不是“无”：声明必须写明保留什么、何时冻结、谁批准改动。",
+        "en": "A holdout policy other than none is chosen: the declaration must state what is reserved, when it freezes, and who may change it."
+      },
+      "paper": "Section 4.2"
     },
     {
       "id": "GE-L1",

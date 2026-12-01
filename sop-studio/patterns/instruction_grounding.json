@@ -15,6 +15,54 @@
     "zh": "语言进入控制回路，且“碰巧选对”是最可能的假阳性来源。",
     "en": "Language is in the control loop and \"accidentally right\" is the most likely false positive."
   },
+  "resource_catalog": {
+    "field": "resources",
+    "note": {
+      "zh": "只读参考目录：各资源原样提供什么、对本能力还缺什么。点击条目仅填入名称骨架；版本与复用/扩展/新建的决策仍由你做出。目录内容不进方案与指纹。",
+      "en": "Read-only reference: what each resource provides as published and what this capability still lacks. Clicking an entry only fills the name skeleton; you still pin the version and make the reuse/extend/build decision. The catalog never enters the plan or its hash."
+    },
+    "entries": [
+      {
+        "name": { "zh": "LIBERO", "en": "LIBERO" },
+        "version": { "zh": "固定到发布 tag 或 commit；扩展包另钉版本", "en": "Pin a release tag or commit; version the extension separately" },
+        "provides": {
+          "zh": "语言指令、任务切分与最终成功判据。",
+          "en": "Language commands, task splits and final-success predicates."
+        },
+        "gap": {
+          "zh": "无成对对照场景，也不暴露首次抓取；只能扩展（补成对场景与首次抓取日志）或另建，不能原样复用。",
+          "en": "No paired-contrast scenes and no first-grasp observation; extend (add paired scenes and first-grasp logging) or build — reuse as published is not possible."
+        },
+        "fill": { "zh": "LIBERO @ <固定 commit> + 成对场景扩展 <版本>", "en": "LIBERO @ <pinned commit> + paired-scene extension <version>" }
+      },
+      {
+        "name": { "zh": "CALVIN", "en": "CALVIN" },
+        "version": { "zh": "固定环境 commit；成对扩展另钉版本", "en": "Pin the environment commit; version the paired extension separately" },
+        "provides": {
+          "zh": "语言条件多任务环境与逐步成功信号。",
+          "en": "A language-conditioned multi-task environment with per-step success signals."
+        },
+        "gap": {
+          "zh": "无成对交换设计，首次抓取不可标准观测；用于本能力必须扩展并单独报告。",
+          "en": "No paired-swap design and first grasp is not observable by default; using it here requires an extension reported separately."
+        },
+        "fill": { "zh": "CALVIN @ <固定 commit> + 成对扩展 <版本>", "en": "CALVIN @ <pinned commit> + paired extension <version>" }
+      },
+      {
+        "name": { "zh": "试点工位 · 成对场景模板", "en": "Pilot station · paired-scene template" },
+        "version": { "zh": "成对场景清单版本 + 首次抓取日志格式版本", "en": "Paired-scene list version plus first-grasp log format version" },
+        "provides": {
+          "zh": "成对场景清单与首次抓取日志模板：同一布局两条指令，只交换被点名物体位置。",
+          "en": "A paired-scene list and first-grasp log template: two commands over one layout, swapping only the named objects' positions."
+        },
+        "gap": {
+          "zh": "物品对数量、布局数与左右平衡由你声明；登记到「我的资源」并钉版本。",
+          "en": "You declare the item pairs, layouts and left/right balance; register it under My resources and pin the version."
+        },
+        "fill": { "zh": "试点工位 @ <成对场景清单版本>", "en": "pilot station @ <paired-scene list version>" }
+      }
+    ]
+  },
   "blocks": [
     {
       "step": 1,
@@ -40,6 +88,10 @@
             "zh": "结论写窄（“测试场景内”），通过后能用的范围才写得清。",
             "en": "A narrow claim (\"in the tested scenes\") makes the scope of a pass explicit."
           },
+          "help": {
+            "zh": "写一句范围收窄的结论：在测试场景内，检查点按指令点名的物体做选择，而不是按侧别或固定偏好。把范围词留在句子里，通过后能用的边界才写得清。",
+            "en": "Write a narrow claim scoped to the tested scenes: the checkpoint selects the object the instruction names, not a side or fixed preference. Keep the scope words in the sentence so a pass does not overclaim."
+          },
           "paper": "Appendix B.1"
         },
         {
@@ -58,6 +110,10 @@
             "zh": "这是本模式存在的理由；写不清这一点，成对指标就会被当成可选装饰。",
             "en": "This is the reason the pattern exists. If it is fuzzy, the paired metric gets treated as decoration."
           },
+          "help": {
+            "zh": "照提示把固定侧捷径写具体：只抓左侧的策略单试次看起来 50%，却一对都过不了。这是整个方案要抓的假阳性，写到成对规则必须能堵住它的程度。",
+            "en": "Spell out the fixed-side shortcut as in the hint: a left-only picker scores 50% per trial yet passes zero pairs. Write it concretely enough that the pair rule must block it; this is the false positive the plan exists to catch."
+          },
           "paper": "Appendix B.1 \"What the plan prevents\""
         },
         {
@@ -75,6 +131,10 @@
           "why": {
             "zh": "只改被点名物体，才能把“理解语言”和“偏好一侧/偏好某个物体”分开。",
             "en": "Changing only the named object separates understanding from side or object preference."
+          },
+          "help": {
+            "zh": "描述成对布局：同一场景下两条指令，一对的两个试次之间只交换被点名物体的位置。写明其余一切保持不动，以及计划用多少物品对和多少布局。",
+            "en": "Describe the paired layout: two commands over one scene, and between a pair's two trials only the named objects' positions swap. State that everything else stays fixed, and how many item pairs and layouts you will use."
           },
           "paper": "Section 4.1; Table 10 row 2"
         }
@@ -123,6 +183,10 @@
             "zh": "多数公开套件只返回最终成功，拿不到“先抓了哪个”；缺这个观测就只能扩展或新建。",
             "en": "Most public suites return only final success. If first-grasp is not observable, you must extend or build."
           },
+          "help": {
+            "zh": "核对套件能否观测“先抓了哪个物体”，而不只是最终成功。拿不到这个观测就无法复用：扩展补成对场景与首次抓取日志，或在目标工位上新建。",
+            "en": "Check whether the suite exposes which object was grasped first, not just final success. Without that observation reuse is impossible: extend with paired scenes and first-grasp logging, or build on the target station."
+          },
           "paper": "Section 4.2; Section 4.3"
         },
         {
@@ -137,20 +201,70 @@
             "zh": "例：试点工位；或 LIBERO 固定 commit + 成对场景扩展",
             "en": "e.g. the pilot station; or LIBERO at a pinned commit plus a paired-scene extension"
           },
+          "suggestions": ["LIBERO", "pilot station"],
           "why": {
             "zh": "扩展结果未证明与原文等价时，必须单独报告。",
             "en": "An extended result is reported separately unless equivalence is established."
           },
+          "help": {
+            "zh": "写工位名加成对场景清单版本，或套件加固定 commit 再加带版本的成对场景扩展。扩展结果在未证明与原版等价前要单独报告；这段文字随方案进 sha256。",
+            "en": "Write the station plus its paired-scene list version, or the suite at a pinned commit plus the versioned paired-scene extension. Extended results are reported apart from the published suite unless equivalence is shown; the string is hashed into the locked plan."
+          },
           "paper": "Section 4.2"
+        },
+        {
+          "key": "holdout_policy",
+          "label": {
+            "zh": "保留集政策",
+            "en": "Holdout policy"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "zh": "无保留（暴露须可核实）",
+                "en": "None (exposure must be verifiable)"
+              }
+            },
+            {
+              "value": "items_phrasings",
+              "label": {
+                "zh": "预留合格物品与说法",
+                "en": "Reserve eligible items and phrasings"
+              }
+            },
+            {
+              "value": "layouts",
+              "label": {
+                "zh": "预留布局/场景",
+                "en": "Reserve layouts/scenes"
+              }
+            }
+          ],
+          "why": {
+            "zh": "微调或选检查点时见过的物品与说法，不能再充当“理解语言”的证据。",
+            "en": "Items and phrasings seen during fine-tuning or checkpoint selection cannot serve as evidence of understanding."
+          },
+          "help": {
+            "zh": "按论文要求通常预留合格物品与说法，在任何微调与检查点选择之前冻结。只有暴露完全可核实时才选“无保留”；无法核实的预训练暴露记为 unknown。",
+            "en": "The paper's default is reserving eligible items and phrasings, frozen before any fine-tuning or checkpoint selection. Choose none only when exposure is fully verifiable; record unverifiable pretraining exposure as unknown."
+          },
+          "paper": "Section 4.2; Appendix B.1"
         },
         {
           "key": "holdout_rule",
           "label": {
-            "zh": "保留集",
-            "en": "Holdouts"
+            "zh": "保留集声明",
+            "en": "Holdout declaration"
           },
           "widget": "textarea",
-          "required": true,
+          "required": false,
+          "placeholder": {
+            "zh": "政策选“无”可留空；否则写明保留什么、何时冻结、谁批准改动。",
+            "en": "Leave empty when the policy is none; otherwise state what is reserved, when it freezes, and who may change it."
+          },
           "default_hint": {
             "zh": "在微调与检查点选择之前，保留合格物品与说法；未知预训练暴露记为 unknown。",
             "en": "Reserve eligible items and phrasings before fine-tuning and checkpoint selection; record unknown pretraining exposure as unknown."
@@ -158,6 +272,10 @@
           "why": {
             "zh": "论文要求把无法核实的暴露记为 unknown，而不是宣称干净切分。",
             "en": "The paper requires unverifiable exposure be recorded as unknown rather than claimed as a clean split."
+          },
+          "help": {
+            "zh": "政策非“无”时，写规则声明而不是数据：哪些合格物品与说法被预留、在任何微调与检查点选择之前冻结、谁批准改动。无法核实的预训练暴露记为 unknown，不要宣称干净切分。",
+            "en": "With a policy other than none, declare the rule, not the data: which eligible items and phrasings are reserved, frozen before fine-tuning and checkpoint selection, and who may change it. Record unverifiable pretraining exposure as unknown instead of claiming a clean split."
           },
           "paper": "Section 4.2; Appendix B.1"
         }
@@ -187,6 +305,10 @@
             "zh": "布局漂移会让成对对照失去意义。",
             "en": "Layout drift makes the pair meaningless."
           },
+          "help": {
+            "zh": "写明每次试次前重置到同一布局，一对之内只交换被点名物体的位置。两个试次之间任何其他布局漂移都会让对照失效。",
+            "en": "State that each trial resets to the same layout and that within a pair only the named objects' positions swap. Any other layout drift between the two trials voids the contrast."
+          },
           "paper": "Appendix B.1"
         },
         {
@@ -204,6 +326,10 @@
           "why": {
             "zh": "停止点决定“第一次抓取”是在什么窗口内观察的。",
             "en": "The stop point defines the window in which the first grasp is observed."
+          },
+          "help": {
+            "zh": "写停止条件（放置完成或时间上限）并确认无人工干预。停止点定义了观察首次抓取的窗口，一对的两个试次必须完全一致。",
+            "en": "Give the stop condition — placement done or a time limit — and confirm no human intervention. The stop defines the window where the first grasp is observed, so it must be identical for both trials of a pair."
           },
           "paper": "Appendix B.1"
         },
@@ -223,6 +349,10 @@
             "zh": "必须是“第一次”，否则纠正后的成功会掩盖初始选择错误。",
             "en": "It must be the first grasp; otherwise a corrected run hides the wrong initial choice."
           },
+          "help": {
+            "zh": "精确定义“第一次稳定抓起”：什么算稳定、如何记录；再写两种结局：与指令一致记正确，到停止仍未抓取记错误。后续纠正不改写首次选择。",
+            "en": "Define the first secured grasp precisely — what counts as stable, how it is logged — and the outcomes: matching the command is correct, no grasp by the stop is incorrect. Later corrections never overwrite the first selection."
+          },
           "paper": "Appendix B.1 trial outcomes"
         },
         {
@@ -240,6 +370,10 @@
           "why": {
             "zh": "完整成功单独报告，不能与选择正确合并。",
             "en": "Full success is separate and never merged into selection."
+          },
+          "help": {
+            "zh": "写完整任务的目标状态：被点名物体在停止前进入指定容器。与首次选择分开记；选对了但放置失败仍是完整任务失败。",
+            "en": "Write the full-task goal state: the named item reaches the specified container by the stop. Keep it separate from first selection; a correct choice that fails placement is still a full-task failure."
           },
           "paper": "Table 10 row 2"
         }
@@ -269,6 +403,10 @@
             "zh": "成对指标是区分真理解与侧偏好的一刀；单试次成功率做不到。",
             "en": "Pairing is the cut that separates understanding from side bias; per-trial accuracy cannot."
           },
+          "help": {
+            "zh": "写一对的通过条件：两个试次的首次选择都正确。定义什么是一对（同一布局/物品对、两条指令），并写明不完整配对不能计为通过，不允许单侧通过。",
+            "en": "State the passing condition: both trials' first selections correct. Define a pair (one layout/item pair, two commands) and rule that incomplete pairs cannot pass; never allow a one-sided pass."
+          },
           "paper": "Appendix B.1 metrics"
         },
         {
@@ -286,6 +424,10 @@
           "why": {
             "zh": "两个分母不同，混用会把成对正确率算高。",
             "en": "The two denominators differ; mixing them inflates the paired rate."
+          },
+          "help": {
+            "zh": "写两个单位：成对正确率除以排定的有效对数；选择与放置成功率除以有效试次数。两个分母都要标注清楚，混用会把成对正确率算高。",
+            "en": "Write both units: paired correctness over scheduled valid pairs, selection and placement over valid trials. Label the two denominators explicitly; mixing them inflates the paired rate."
           }
         },
         {
@@ -316,6 +458,10 @@
             "zh": "固定侧策略只有在分侧报告里才现形。",
             "en": "A fixed-side policy only becomes visible when sides are reported apart."
           },
+          "help": {
+            "zh": "选 yes，让左目标与右目标的试次分开报告并给出左右差；固定侧策略只有在这个拆分里才现形。只有设计上不可能出现侧偏好时才选 no，并在别处写明理由。",
+            "en": "Choose yes so left- and right-target trials are reported apart with their gap; a fixed-side policy only shows up there. Choose no only if side bias is impossible by design, and justify it elsewhere."
+          },
           "paper": "Appendix B.1 acceptance"
         },
         {
@@ -330,6 +476,10 @@
           "why": {
             "zh": "阈值必须在跑之前写；论文的 80% 只是示例起点。",
             "en": "The threshold must predate the run; the paper's 80% is only a starting example."
+          },
+          "help": {
+            "zh": "填成对正确率的通过线，在跑之前决定。论文里的示例只是起点不是默认值，数值由部署方自定。",
+            "en": "Enter the pass bar for paired correctness, fixed before the run. The paper's example is a starting point, not a default; the deploying team owns the number."
           }
         },
         {
@@ -344,6 +494,10 @@
           "why": {
             "zh": "只卡成对正确率不够：少量不平衡样本下仍可能有明显侧偏好。",
             "en": "Paired correctness alone is not enough; a small unbalanced sample can still hide a strong side bias."
+          },
+          "help": {
+            "zh": "填左右首次抓取差的最大容忍值（百分点），与成对阈值一起在跑之前定。它防的是小样本或不平衡样本下，成对正确率达标却仍藏着明显侧偏好的情况。",
+            "en": "Enter the largest tolerated left/right first-grasp difference in percentage points, set before the run alongside the paired threshold. It catches side bias that a small or unbalanced sample could hide behind an acceptable paired rate."
           },
           "paper": "Appendix B.1 acceptance"
         }
@@ -373,6 +527,10 @@
             "zh": "这是唯一能在正式跑之前验证指标真的能识别侧偏好的方法。",
             "en": "It is the only way to verify before the scored run that the metric actually detects side bias."
           },
+          "help": {
+            "zh": "描述在另外布局上的对抗性检验：跑一个故意只抓左侧的策略，确认它得到一次正确试次、零个通过的对。它若通过任何一对，说明指标或日志有错，先修再锁定。",
+            "en": "Describe the adversarial check on separate layouts: a deliberately left-only picker must get one correct trial and zero passing pairs. If it passes any pair, the metric or logging is wrong; fix it before locking."
+          },
           "paper": "Appendix B.1 step 5"
         },
         {
@@ -390,6 +548,10 @@
           "why": {
             "zh": "成对设计里替换一个试次会破坏配对，必须整对替换。",
             "en": "Replacing one trial in a pair breaks the pairing; replace whole pairs."
+          },
+          "help": {
+            "zh": "写明无效起点整对替换，只用同层未暴露的预留场景；有效失败留在分母里。替换单个试次会破坏配对。",
+            "en": "State that invalid starts are replaced whole-pair with unexposed reserves from the same stratum, and valid failures stay in the denominator. Replacing a single trial breaks the pairing."
           }
         }
       ]
@@ -485,13 +647,13 @@
     },
     {
       "id": "IG-04",
-      "level": "warn",
+      "level": "error",
       "stage": "plan",
       "field": "holdout_rule",
-      "when": "unset(holdout_rule)",
+      "when": "set(holdout_policy) and holdout_policy != \"none\" and unset(holdout_rule)",
       "message": {
-        "zh": "保留集未写：无法核实的预训练暴露应记为 unknown。",
-        "en": "No holdout recorded; unverifiable pretraining exposure should be recorded as unknown."
+        "zh": "已选保留政策但不是“无”：声明必须写明保留什么、何时冻结、谁批准改动；无法核实的暴露记 unknown。",
+        "en": "A holdout policy other than none is chosen: the declaration must state what is reserved, when it freezes, and who may change it; record unverifiable exposure as unknown."
       },
       "paper": "Section 4.2"
     },

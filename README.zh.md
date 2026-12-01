@@ -1,6 +1,6 @@
 [English](README.md) | **中文**
 
-# embodied-eval
+# embodied-eval-for-applications
 
 论文 **《面向应用的具身操作评测：以能力为中心的综述与设计指南》**
 （Application-Oriented Evaluation of Embodied Manipulation: A Capability-Centered Review and Design Guide）

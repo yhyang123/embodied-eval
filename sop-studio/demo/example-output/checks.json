@@ -1,0 +1,109 @@
+{
+  "kind": "sopstudio/checks",
+  "pattern": "basic_completion",
+  "pattern_version": "1.0.0",
+  "locked": true,
+  "plan_hash": "3a808ab52e235f60020a41dc04f0a1ba697cc7668dc488f725d7f7f7b29265ac",
+  "fingerprint": "3a808ab52e235f60020a41dc04f0a1ba697cc7668dc488f725d7f7f7b29265ac",
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "errors": 0,
+    "warnings": 0
+  },
+  "checks": [
+    {
+      "id": "BC-01",
+      "stage": "plan",
+      "level": "error",
+      "passed": true,
+      "field": "success_predicate",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "成功判据未填：没有可检查的目标状态，完成率无法定义。",
+        "en": "No success predicate: without a checkable goal state the rate is undefined."
+      },
+      "why": {
+        "zh": "论文把“抓到”“放到附近”“人工帮助完成”并成一个模糊成功列为该模式的首要失败。",
+        "en": "The paper names lumping grasp, nearby placement and human help into one fuzzy success as this pattern's main failure."
+      },
+      "paper": "Table 10 row 1"
+    },
+    {
+      "id": "BC-02",
+      "stage": "plan",
+      "level": "error",
+      "passed": true,
+      "field": "denominator",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "分母未声明。",
+        "en": "Denominator not declared."
+      },
+      "why": {},
+      "paper": ""
+    },
+    {
+      "id": "BC-03",
+      "stage": "plan",
+      "level": "warn",
+      "passed": true,
+      "field": "component_reports",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "安全违规未单独报告：总分里看不到撞人或撞设备。",
+        "en": "Safety violations are not reported separately; collisions vanish into a total."
+      },
+      "why": {},
+      "paper": "Table 10 row 1"
+    },
+    {
+      "id": "BC-04",
+      "stage": "plan",
+      "level": "warn",
+      "passed": true,
+      "field": "component_reports",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "接管未单独报告，人工完成的部分会混进完成率。",
+        "en": "Intervention is not separated, so human-finished trials blend into the completion rate."
+      },
+      "why": {},
+      "paper": ""
+    },
+    {
+      "id": "BC-05",
+      "stage": "plan",
+      "level": "warn",
+      "passed": true,
+      "field": "acceptance",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "阈值设为 100%：任何一次有效失败都会否决，确认这是有意的。",
+        "en": "Threshold at 100%: a single valid failure vetoes the checkpoint. Confirm this is intended."
+      },
+      "why": {},
+      "paper": ""
+    },
+    {
+      "id": "BC-06",
+      "stage": "plan",
+      "level": "error",
+      "passed": true,
+      "field": "holdout_rule",
+      "touched": [],
+      "observed": null,
+      "message": {
+        "zh": "已选保留政策但不是“无”：声明必须写明保留什么、何时冻结、谁批准改动。",
+        "en": "A holdout policy other than none is chosen: the declaration must state what is reserved, when it freezes, and who may change it."
+      },
+      "why": {},
+      "paper": "Section 4.2"
+    }
+  ]
+}

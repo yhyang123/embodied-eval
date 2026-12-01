@@ -15,6 +15,54 @@
     "zh": "要回答“在已知干扰下性能下降多少”，且能给出 clean/perturbed 的配对任务。",
     "en": "When the question is \"how much does performance drop under a known disturbance\", and matched clean/perturbed tasks exist."
   },
+  "resource_catalog": {
+    "field": "resources",
+    "note": {
+      "zh": "只读参考目录：各资源原样提供什么、对本能力还缺什么。点击条目仅填入名称骨架；版本与复用/扩展/新建的决策仍由你做出。目录内容不进方案与指纹。",
+      "en": "Read-only reference: what each resource provides as published and what this capability still lacks. Clicking an entry only fills the name skeleton; you still pin the version and make the reuse/extend/build decision. The catalog never enters the plan or its hash."
+    },
+    "entries": [
+      {
+        "name": { "zh": "RoboTwin · clean/randomized 双设定", "en": "RoboTwin · clean/randomized settings" },
+        "version": { "zh": "固定 commit 并记录随机化配置；强度随版本漂移", "en": "Pin the commit and record the randomization config; strength drifts across versions" },
+        "provides": {
+          "zh": "同一任务集的干净与随机化两种设定，天然成对。",
+          "en": "Clean and randomized settings over the same task set, paired by construction."
+        },
+        "gap": {
+          "zh": "随机化强度与因素随版本变化；须钉配置并声明扰动因素。",
+          "en": "Randomization strength and factors change across versions; pin the config and declare the perturbation factor."
+        },
+        "fill": { "zh": "RoboTwin @ <固定 commit + 随机化配置>", "en": "RoboTwin @ <pinned commit + randomization config>" }
+      },
+      {
+        "name": { "zh": "RoboCasa", "en": "RoboCasa" },
+        "version": { "zh": "固定任务集 commit；扰动扩展另钉版本", "en": "Pin the task-set commit; version the perturbation extension separately" },
+        "provides": {
+          "zh": "任务与判据齐全，可作扰动宿主。",
+          "en": "A complete task set with predicates that can host the perturbation."
+        },
+        "gap": {
+          "zh": "缺配对的干净对照设定；须自建 clean/perturbed 配对并单独报告。",
+          "en": "No matched clean control; build the clean/perturbed pairing yourself and report it separately."
+        },
+        "fill": { "zh": "RoboCasa @ <固定 commit> + 扰动扩展 <版本>", "en": "RoboCasa @ <pinned commit> + perturbation extension <version>" }
+      },
+      {
+        "name": { "zh": "试点工位 · 扰动+对照模板", "en": "Pilot station · perturbation + control template" },
+        "version": { "zh": "扰动配对清单版本 + 扰动参数记录版本", "en": "Perturbation-pair list version plus parameter-record version" },
+        "provides": {
+          "zh": "同一任务的 clean/perturbed 配对模板与扰动参数记录表。",
+          "en": "A clean/perturbed pairing template over one task, with a perturbation-parameter record sheet."
+        },
+        "gap": {
+          "zh": "扰动因素、强度与配对规则由你声明并钉版本；登记到「我的资源」。",
+          "en": "You declare and version the factor, strength and pairing rules; register it under My resources."
+        },
+        "fill": { "zh": "试点工位 @ <扰动配对清单版本>", "en": "pilot station @ <perturbation-pair list version>" }
+      }
+    ]
+  },
   "blocks": [
     {
       "step": 1,
@@ -39,6 +87,10 @@
           "why": {
             "zh": "鲁棒性结论必须带因素、强度和幅度三个量。",
             "en": "A robustness claim needs the factor, its intensity, and a magnitude."
+          },
+          "help": {
+            "zh": "一句话放三个量：扰动因素、强度档位、相对 clean 允许的下降幅度。照示例的句式写：“在因素 F 的 L 档下，成功率相对 clean 下降不超过 D”。",
+            "en": "Put three quantities in one sentence: the factor, its intensity levels, and the permitted drop versus clean. Follow the placeholder's shape: under level L of factor F, success drops by at most D versus clean."
           },
           "paper": "Section 4.1"
         },
@@ -91,6 +143,10 @@
             "zh": "同时改多个因素时，下降量无法归给任何一个。",
             "en": "With several factors moving at once the drop belongs to none of them."
           },
+          "help": {
+            "zh": "选部署真正担心、且能在其他条件不动时单独调节的那一个因素。两个因素都重要就写两份方案，不要在这里合并。",
+            "en": "Pick the single factor your deployment worries about and that you can vary while holding everything else fixed. If two factors matter, write two separate plans; do not combine them here."
+          },
           "paper": "Table 10 row 5"
         },
         {
@@ -108,6 +164,10 @@
           "why": {
             "zh": "单一“难”条件只给一个点；分档才能看出是在哪一档崩。",
             "en": "One \"hard\" condition gives a point; levels show where it breaks."
+          },
+          "help": {
+            "zh": "列出 clean 加至少两档带单位的强度（光照用 lx、视角用度等）。档位从轻到重拉开，才能看出在哪一档崩；只写一个“难”条件只得到一个点。",
+            "en": "List clean plus at least two graded intensities with units, such as lux for lighting or degrees for viewpoint. Span mild to severe so the breaking point shows; a single \"hard\" setting gives only one point."
           }
         }
       ]
@@ -155,6 +215,10 @@
             "zh": "只有 perturbed 没有 clean 对照时，下降量无从计算。",
             "en": "Perturbed without a clean control leaves no drop to compute."
           },
+          "help": {
+            "zh": "套件同时自带同一批任务的 clean 与 randomized 版本、且设置匹配，才选复用。只有一侧就选扩展补出另一侧的孪生任务，并记录差异；下降量两侧缺一不可。",
+            "en": "Reuse only if the suite ships clean and randomized versions of the same tasks with matched settings. If only one side exists, extend to add the twins and record the difference; the drop needs both sides."
+          },
           "paper": "Section 4.2"
         },
         {
@@ -169,10 +233,78 @@
             "zh": "例：RoboTwin clean/randomized 固定 commit",
             "en": "e.g. RoboTwin clean/randomized at a pinned commit"
           },
+          "suggestions": ["RoboTwin", "RoboCasa", "LIBERO"],
           "why": {
             "zh": "随机化强度在不同版本间会变，下降量也会变。",
             "en": "Randomization strength shifts between versions, and so does the drop."
+          },
+          "help": {
+            "zh": "写套件名加固定 commit/tag，并点名 clean 与 randomized 两个变体（若分开维护则各附版本）。随机化强度随版本变化，钉死版本才能让下降量跨时间可比；这段文字随方案进 sha256。",
+            "en": "Write the suite at a pinned commit or tag, naming both the clean and randomized variants and their versions if separate. Randomization strength shifts between versions; the pin keeps the drop comparable, and the string is hashed into the locked plan."
           }
+        },
+        {
+          "key": "holdout_policy",
+          "label": {
+            "zh": "保留集政策",
+            "en": "Holdout policy"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "zh": "无保留集",
+                "en": "No holdout"
+              }
+            },
+            {
+              "value": "perturbations",
+              "label": {
+                "zh": "预留部分扰动配置/强度只用于最终报告",
+                "en": "Reserve perturbation configs/levels for the final report only"
+              }
+            },
+            {
+              "value": "tasks",
+              "label": {
+                "zh": "预留部分任务",
+                "en": "Reserve tasks"
+              }
+            }
+          ],
+          "why": {
+            "zh": "调参时见过的扰动配置会低估下降量。",
+            "en": "Perturbation configurations seen during tuning understate the drop."
+          },
+          "help": {
+            "zh": "若扰动配置或强度参与过调参，选对应政策预留一部分只用于最终报告；按已发表 clean/randomized 变体原样跑且不调参时可选“无”。",
+            "en": "If perturbation configs or levels were used for tuning, reserve a share for the final report only. Choose none when running the published clean/randomized variants with no tuning."
+          },
+          "paper": "Section 4.2"
+        },
+        {
+          "key": "holdout_rule",
+          "label": {
+            "zh": "保留集声明",
+            "en": "Holdout declaration"
+          },
+          "widget": "textarea",
+          "required": false,
+          "placeholder": {
+            "zh": "政策选“无”可留空；否则写明保留什么、何时冻结、谁批准改动。",
+            "en": "Leave empty when the policy is none; otherwise state what is reserved, when it freezes, and who may change it."
+          },
+          "why": {
+            "zh": "政策定了方向，声明才让它可核查：保留清单、冻结时点、批准人。",
+            "en": "The policy sets the direction; the declaration makes it auditable: the reserved list, the freeze point, the owner."
+          },
+          "help": {
+            "zh": "政策选“无”时本字段可留空。政策非“无”时，写明哪些扰动配置或任务不许用于调参、清单何时冻结、谁批准改动——填的是规则声明，不是数据本身。",
+            "en": "Leave this empty when the policy is none. Otherwise state which perturbation configs or tasks are barred from tuning, when the list freezes, and who may change it; it is a rule declaration, not the data."
+          },
+          "paper": "Section 4.2"
         },
         {
           "key": "matching_rule",
@@ -189,6 +321,10 @@
           "why": {
             "zh": "配对是“只差一个因素”的唯一保证。",
             "en": "Pairing is the only guarantee that exactly one factor differs."
+          },
+          "help": {
+            "zh": "写孪生标准：每个 clean 任务配一个只改所选因素的 perturbed 版本，目标、初始位姿范围与时限完全一致。写明日志里如何标识配对（pair_id）；除此之外任何差异都会破坏归因。",
+            "en": "Write the twin criterion: each clean task has a perturbed version differing only in the chosen factor, with identical goal, start range and horizon. State how the log identifies pairs (a pair id); any other difference breaks attribution."
           },
           "paper": "Section 3.3"
         }
@@ -218,6 +354,10 @@
             "zh": "种子不同会把随机波动算成扰动影响。",
             "en": "Different seeds turn random variation into an apparent perturbation effect."
           },
+          "help": {
+            "zh": "写明每个条件独立 reset，且 clean 与 perturbed 共用同一份种子集合，使每对试次共享初始状态。把种子集合的版本或生成方式一并声明。",
+            "en": "State independent resets per condition and one shared seed set across clean and perturbed, so each pair shares its initial state. Declare the seed set's version or how it is generated."
+          },
           "paper": "Section 3.3"
         },
         {
@@ -236,6 +376,10 @@
             "zh": "SIMPLER 的提前停止会改变分母，必须先声明再比较。",
             "en": "SIMPLER-style early stopping changes the denominator and must be declared before comparing."
           },
+          "help": {
+            "zh": "写两条件共用的同一时限，并把任何提前停止规则显式写出（SIMPLER 式停止会改变分母）。没有提前停止也要写明“无”；两条件的停止方式必须一致。",
+            "en": "Give one horizon shared by both conditions and write out any early-stopping rule explicitly; SIMPLER-style stopping changes the denominator. If there is none, say so — the conditions must stop identically."
+          },
           "paper": "Section 3.3"
         },
         {
@@ -253,6 +397,10 @@
           "why": {
             "zh": "放宽 perturbed 判据会直接抹掉要测的下降。",
             "en": "Relaxing the perturbed predicate erases the very drop being measured."
+          },
+          "help": {
+            "zh": "写一个两条件原样共用的目标状态判据。不要以“扰动下更难”为由加容差——放宽 perturbed 一侧会直接抹掉要测的下降。",
+            "en": "Write one goal-state predicate used unchanged in both conditions. Add no tolerance \"because the perturbation is harder\"; relaxing the perturbed side erases the drop being measured."
           }
         },
         {
@@ -289,6 +437,10 @@
           "why": {
             "zh": "分块执行时，环境漂移会和扰动叠在一起。",
             "en": "Under blocking, environment drift stacks on top of the perturbation."
+          },
+          "help": {
+            "zh": "能在同一场景同一种子内交替两条件就优先选 paired；无法配对但能配平数量选 balanced；只有写明理由才选 blocked，因为环境漂移会叠加到扰动效应上。",
+            "en": "Prefer paired when conditions can alternate within the same scene and seed; choose balanced when pairing is impractical but counts can be equalized. Pick blocked only with a stated reason, since environment drift then stacks onto the effect."
           },
           "paper": "Section 4.1"
         }
@@ -330,6 +482,10 @@
             "zh": "合并分母后，clean 与 perturbed 的差异会被稀释。",
             "en": "A pooled denominator dilutes the clean/perturbed difference."
           },
+          "help": {
+            "zh": "选 separate：两条件各除以自己的有效试次数，下降量是两者之差。本模式不接受合并分母——它会稀释正要测量的差异。",
+            "en": "Choose separate: each condition's rate is computed over its own valid trials and the drop is their difference. Pooled is not valid here; it dilutes the very difference being measured."
+          },
           "paper": "Table 10 row 5"
         },
         {
@@ -366,6 +522,10 @@
           "why": {
             "zh": "clean 很低时相对下降会显得极大，只报一个会被误读。",
             "en": "When clean is low, relative drops look huge; reporting only one invites misreading."
+          },
+          "help": {
+            "zh": "绝对差选 absolute（百分点），相对 clean 的百分比选 relative，拿不准选 both。clean 成功率偏低时相对数会显得极大；读者构成复杂时 both 最稳妥。",
+            "en": "Choose absolute for a percentage-point drop, relative for a percent of clean, or both. When clean success is low, relative numbers exaggerate; both is the safest choice for mixed readers."
           }
         },
         {
@@ -380,6 +540,10 @@
           "why": {
             "zh": "阈值由部署风险决定，工具不代填。",
             "en": "The threshold follows deployment risk and is never prefilled."
+          },
+          "help": {
+            "zh": "填允许的最大绝对下降（百分点），由部署风险在跑之前决定。工具不代填；数值要与上面选的下降量定义保持一致。",
+            "en": "Enter the largest permitted absolute drop in percentage points, set from deployment risk before the run. Nothing is prefilled; keep it consistent with the drop definition chosen above."
           }
         }
       ]
@@ -408,6 +572,10 @@
             "zh": "这一检查能在正式跑之前发现“配对其实改了任务”。",
             "en": "This catches \"the pair actually changed the task\" before the scored run."
           },
+          "help": {
+            "zh": "描述配对健全性检查：抽几个 perturbed 变体把扰动关掉，确认表现回到接近 clean。关掉扰动仍然差的变体是改了任务而不只是因素，先修配对再锁定。",
+            "en": "Describe the pair sanity check: switch the perturbation off on a few perturbed variants and confirm performance returns near clean. A variant that stays bad changed the task, not just the factor; fix it before locking."
+          },
           "paper": "Section 4.3"
         },
         {
@@ -425,6 +593,10 @@
           "why": {
             "zh": "只替换一侧会制造出不对称的配对。",
             "en": "Replacing one side creates asymmetric pairs."
+          },
+          "help": {
+            "zh": "写明成对替换：无效起点使该对的两个条件同时作废，一起重跑或一起剔除。任何一侧的有效失败都不替换。",
+            "en": "State that replacement happens in pairs: an invalid start voids both conditions of the pair, rerun or dropped together. Valid failures on either side are never replaced."
           }
         }
       ]
@@ -526,6 +698,18 @@
         "zh": "分母写成合并：两条件必须分别计算。",
         "en": "The denominator is pooled; the two conditions must be computed apart."
       }
+    },
+    {
+      "id": "RO-06",
+      "level": "error",
+      "stage": "plan",
+      "field": "holdout_rule",
+      "when": "set(holdout_policy) and holdout_policy != \"none\" and unset(holdout_rule)",
+      "message": {
+        "zh": "已选保留政策但不是“无”：声明必须写明保留什么、何时冻结、谁批准改动。",
+        "en": "A holdout policy other than none is chosen: the declaration must state what is reserved, when it freezes, and who may change it."
+      },
+      "paper": "Section 4.2"
     },
     {
       "id": "RO-L1",

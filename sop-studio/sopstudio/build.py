@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 UI = os.path.join(ROOT, "ui")
 
-MODULES = ("expr.js", "hash.js", "compute.js", "report.js", "app.js")
+MODULES = ("expr.js", "hash.js", "compute.js", "report.js", "sop.js", "assist.js", "app.js")
 
 
 def _strip_module(src: str) -> str:

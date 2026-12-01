@@ -313,6 +313,54 @@ class TestExport(unittest.TestCase):
         self.assertNotEqual(zh["metrics"][0]["label"], en["metrics"][0]["label"])
 
 
+class TestCoachTrace(unittest.TestCase):
+    """The optional model coach leaves a trace in the plan. It is a guest:
+    it must not move the hash, the lock gate, or the deterministic artifacts."""
+
+    def trace(self):
+        return {"trace": [{
+            "at": "2026-01-01T00:00:00+00:00", "model": "some-model",
+            "action": "ack", "field": "claim", "kind": "issue",
+            "remark": "the contrast is missing", "reason": "kept on purpose",
+        }]}
+
+    def test_trace_never_enters_the_fingerprint(self):
+        pattern = pat()
+        p = decided(pattern)
+        before = P.fingerprint(p)
+        p["assist"] = self.trace()
+        self.assertEqual(P.fingerprint(p), before)
+        P.lock(p, pattern, "with a coach trace")
+        self.assertEqual(p["locked"]["hash"], before)
+
+    def test_a_coach_trace_cannot_unlock_a_plan(self):
+        pattern = pat()
+        p = P.new(pattern)
+        p["assist"] = self.trace()
+        with self.assertRaises(P.PlanError):
+            P.lock(p, pattern)
+
+    def test_only_plan_json_carries_the_trace(self):
+        pattern = pat()
+        plain = decided(pattern)
+        P.lock(plain, pattern, "same content")
+        coached = json.loads(json.dumps(plain))
+        coached["assist"] = self.trace()
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            export.all_artifacts(plain, pattern, a, lang="en")
+            export.all_artifacts(coached, pattern, b, lang="en")
+            for name in ("EVAL_PLAN.md", "log_schema.json", "checks.json",
+                         "episodes.example.jsonl"):
+                with open(os.path.join(a, name), encoding="utf-8") as fh:
+                    left = fh.read()
+                with open(os.path.join(b, name), encoding="utf-8") as fh:
+                    right = fh.read()
+                self.assertEqual(left, right, name)
+            with open(os.path.join(b, f"{export.slug(coached)}.plan.json"),
+                      encoding="utf-8") as fh:
+                self.assertIn("assist", json.load(fh))
+
+
 class TestEveryPatternRoundTrips(unittest.TestCase):
     """The extensibility claim: a pattern is data, so every shipped one must
     survive decide -> lock -> export -> read back its own example log."""

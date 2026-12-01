@@ -202,6 +202,8 @@ def markdown(plan: dict[str, Any], pattern: dict[str, Any],
             "value": "Value",
             "note": "Note",
             "empty": "Not decided",
+            "na": "Not applicable",
+            "deferred": "Deferred",
             "metrics": "Metrics",
             "metric": "Metric",
             "kind": "Kind",
@@ -234,6 +236,8 @@ def markdown(plan: dict[str, Any], pattern: dict[str, Any],
             "value": "取值",
             "note": "说明",
             "empty": "尚未决定",
+            "na": "不适用",
+            "deferred": "暂缓",
             "metrics": "指标",
             "metric": "指标",
             "kind": "类型",
@@ -294,10 +298,10 @@ def markdown(plan: dict[str, Any], pattern: dict[str, Any],
                 value = _cell(plan["values"][key])
                 note = pick(f.get("why"))
             elif st == "unset":
-                value = f"*{T['empty']} (unset)*"
+                value = f"*{T['na']}*"
                 note = plan.get("unset_reasons", {}).get(key, "")
             elif st == "deferred":
-                value = f"*{T['empty']} (deferred)*"
+                value = f"*{T['deferred']}*"
                 note = plan["deferred"][key]
             else:
                 value = f"*{T['empty']}*"

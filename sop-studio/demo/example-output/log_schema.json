@@ -1,0 +1,114 @@
+{
+  "kind": "sopstudio/log_schema",
+  "pattern": "basic_completion",
+  "pattern_version": "1.0.0",
+  "file": "episodes.jsonl",
+  "format": "one JSON object per line, UTF-8, no trailing commas",
+  "required_fields": [
+    "episode_id",
+    "success",
+    "valid"
+  ],
+  "episode_fields": {
+    "episode_id": {
+      "type": "string",
+      "required": true,
+      "desc": "Unique trial id"
+    },
+    "valid": {
+      "type": "boolean",
+      "required": true,
+      "desc": "Whether the episode is valid (only invalid starts may be replaced)"
+    },
+    "success": {
+      "type": "boolean",
+      "required": true,
+      "desc": "Whether the success predicate held"
+    },
+    "failure_reason": {
+      "type": "string",
+      "required": false,
+      "desc": "Failure reason, empty on success"
+    },
+    "timeout": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Ended by timeout"
+    },
+    "intervention": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Human intervention occurred"
+    },
+    "safety_violation": {
+      "type": "boolean",
+      "required": false,
+      "desc": "Safety violation occurred"
+    },
+    "chain_id": {
+      "type": "string",
+      "required": false,
+      "desc": "Chain id if a chain structure was used by mistake (should be empty)"
+    }
+  },
+  "counts": {
+    "valid": {
+      "expr": "valid",
+      "scope": "episode",
+      "desc": "Valid episodes"
+    },
+    "intervention": {
+      "expr": "intervention",
+      "scope": "episode",
+      "desc": "Episodes with human intervention"
+    },
+    "safety_violation": {
+      "expr": "safety_violation",
+      "scope": "episode",
+      "desc": "Episodes with a safety violation"
+    },
+    "timeout": {
+      "expr": "timeout",
+      "scope": "episode",
+      "desc": "Episodes ended by timeout"
+    },
+    "chain_id": {
+      "expr": "set(chain_id)",
+      "scope": "episode",
+      "desc": "Episodes carrying a chain id (non-zero means chain structure slipped in)"
+    }
+  },
+  "metrics": [
+    {
+      "id": "success_rate",
+      "label": "Success rate",
+      "kind": "mean_bool",
+      "unit": "%",
+      "where": "valid and success",
+      "denom": "valid"
+    },
+    {
+      "id": "intervention_rate",
+      "label": "Intervention rate",
+      "kind": "mean_bool",
+      "unit": "%",
+      "where": "valid and intervention",
+      "denom": "valid"
+    },
+    {
+      "id": "safety_violations",
+      "label": "Safety violations",
+      "kind": "count",
+      "unit": "count",
+      "where": "valid and safety_violation"
+    },
+    {
+      "id": "timeout_rate",
+      "label": "Timeout rate",
+      "kind": "mean_bool",
+      "unit": "%",
+      "where": "valid and timeout",
+      "denom": "valid"
+    }
+  ]
+}

@@ -211,6 +211,7 @@ const T = {
     fingerprint: "sha256 of the locked content",
     claim: "What this evaluation must support", blocks: "Decisions",
     field: "Field", value: "Value", note: "Note", empty: "Not decided",
+    na: "Not applicable", deferred: "Deferred",
     metrics: "Metrics", metric: "Metric", kind: "Kind", scope: "Scope",
     unit: "Unit", logrules: "Log checks", rule: "Rule", expected: "Expected",
     risks: "Open risks", risk: "Field", why_open: "Why it is still open",
@@ -223,6 +224,7 @@ const T = {
     fingerprint: "锁定内容的 sha256",
     claim: "这次评测要支持的结论", blocks: "决策",
     field: "字段", value: "取值", note: "说明", empty: "尚未决定",
+    na: "不适用", deferred: "暂缓",
     metrics: "指标", metric: "指标", kind: "类型", scope: "口径",
     unit: "单位", logrules: "日志检查", rule: "规则", expected: "期望",
     risks: "未决风险", risk: "字段", why_open: "为何仍未决",
@@ -275,10 +277,10 @@ export function markdown(plan, pattern, checks = null, lang = "en") {
         value = cell(plan.values[key]);
         note = p(f.why);
       } else if (st === "unset") {
-        value = `*${t.empty} (unset)*`;
+        value = `*${t.na}*`;
         note = (plan.unset_reasons || {})[key] || "";
       } else if (st === "deferred") {
-        value = `*${t.empty} (deferred)*`;
+        value = `*${t.deferred}*`;
         note = plan.deferred[key];
       } else {
         value = `*${t.empty}*`;

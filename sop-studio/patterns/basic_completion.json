@@ -15,6 +15,67 @@
     "zh": "目标是首次筛选：这套任务和这个检查点能不能跑通、完成率大概在什么水平。",
     "en": "First screen: does this checkpoint clear this task suite at all, and roughly at what rate?"
   },
+  "resource_catalog": {
+    "field": "resources",
+    "note": {
+      "zh": "只读参考目录：各资源原样提供什么、对本能力还缺什么。点击条目仅填入名称骨架；版本与复用/扩展/新建的决策仍由你做出。目录内容不进方案与指纹。",
+      "en": "Read-only reference: what each resource provides as published and what this capability still lacks. Clicking an entry only fills the name skeleton; you still pin the version and make the reuse/extend/build decision. The catalog never enters the plan or its hash."
+    },
+    "entries": [
+      {
+        "name": { "zh": "LIBERO", "en": "LIBERO" },
+        "version": { "zh": "固定到发布 tag 或 commit", "en": "Pin a release tag or commit" },
+        "provides": {
+          "zh": "130 个语言条件操作任务、官方任务切分与最终成功判据；固定 horizon 下可直接跑完成率。",
+          "en": "130 language-conditioned manipulation tasks, official task splits and final-success predicates; completion rates run directly under a fixed horizon."
+        },
+        "gap": {
+          "zh": "只返回最终成功，无逐步过程日志；对短时单目标筛选通常够用，可原样复用。",
+          "en": "Only final success, no per-step process logs; usually enough for a short single-goal screen, so reuse as published is viable."
+        },
+        "fill": { "zh": "LIBERO @ <固定 commit>", "en": "LIBERO @ <pinned commit>" }
+      },
+      {
+        "name": { "zh": "CALVIN", "en": "CALVIN" },
+        "version": { "zh": "固定数据版本与环境 commit（ABCD 切分随版本变化）", "en": "Pin the dataset version and environment commit (ABCD splits vary by version)" },
+        "provides": {
+          "zh": "连续多任务环境与语言指令、逐步成功信号，可截取单步任务做筛选。",
+          "en": "A continuous multi-task environment with language commands and per-step success signals; single steps can serve as a screen."
+        },
+        "gap": {
+          "zh": "任务默认是链式的；做独立重置的单目标筛选需明确截取方式并单独报告。",
+          "en": "Tasks are chained by default; an independent-reset single-goal screen needs an explicit extraction rule and separate reporting."
+        },
+        "fill": { "zh": "CALVIN @ <固定 commit>", "en": "CALVIN @ <pinned commit>" }
+      },
+      {
+        "name": { "zh": "RoboCasa", "en": "RoboCasa" },
+        "version": { "zh": "固定任务集版本与场景资产 commit", "en": "Pin the task-set version and scene-asset commit" },
+        "provides": {
+          "zh": "大规模厨房场景任务与成功判据，覆盖面广。",
+          "en": "A large kitchen-scene task set with success predicates and broad coverage."
+        },
+        "gap": {
+          "zh": "任务时长与难度分布不均；筛选时需自选子集并写明选择规则。",
+          "en": "Task lengths and difficulty vary widely; a screen needs a declared subset-selection rule."
+        },
+        "fill": { "zh": "RoboCasa @ <固定 commit>", "en": "RoboCasa @ <pinned commit>" }
+      },
+      {
+        "name": { "zh": "试点工位（本地模板）", "en": "Pilot station (local template)" },
+        "version": { "zh": "工位配置 + 任务清单版本号（自建资产同样要钉版本）", "en": "Station config plus task-list version (own assets need pinning too)" },
+        "provides": {
+          "zh": "与部署一致的真实任务、重置规则与成功判据，由你定义并登记到「我的资源」。",
+          "en": "Real tasks matching the deployment, with reset rules and success predicates you define and register under My resources."
+        },
+        "gap": {
+          "zh": "无公开可比性；样本量与置信区间要自己声明。",
+          "en": "No public comparability; sample size and confidence intervals must be declared by you."
+        },
+        "fill": { "zh": "试点工位 @ <工位与任务清单版本>", "en": "pilot station @ <station & task-list version>" }
+      }
+    ]
+  },
   "blocks": [
     {
       "step": 1,
@@ -40,6 +101,10 @@
             "zh": "没有结论，后面的任务和指标就没有判据；结论越具体，越不容易事后改口径。",
             "en": "Without a claim there is no criterion for the task set or the metric, and the bar drifts after the fact."
           },
+          "help": {
+            "zh": "写一句话，包含三个成分：检查点、工位或任务范围、以及什么算完成。参照示例的形态，把范围写窄到一套任务能验证的程度。避免“表现良好”这类没有任务集能证伪的宽泛说法。",
+            "en": "Write one sentence with three parts: the checkpoint, the station or task scope, and what counts as done. Keep the scope as narrow as the placeholder's single pick-and-place. Avoid broad wording like \"performs well\" that no task set could falsify."
+          },
           "paper": "Section 4.1"
         },
         {
@@ -57,6 +122,10 @@
           "why": {
             "zh": "这一步决定成功判据要写多细；写不出掩盖方式，通常说明判据还太松。",
             "en": "This decides how strict the success predicate must be. If you cannot name the shortcut, the predicate is probably too loose."
+          },
+          "help": {
+            "zh": "列举能让分数虚高的具体途径，如只抓到、放到附近、人工帮忙或起点碰巧简单。每一条都应能对应到成功判据里要收紧的一句话。写不出任何一条时，先回头收紧判据。",
+            "en": "List concrete shortcuts that could inflate the score: grasp-only counting, nearby placement, human help, or lucky starts. Each item should map to a clause you will tighten in the success predicate. If none comes to mind, tighten the predicate first."
           },
           "paper": "Section 4.1; Table 10 row 1"
         }
@@ -105,6 +174,10 @@
             "zh": "只有任务、设置和输出都够用时才原样复用；缺一个观测就应扩展或新建，而不是事后解释。",
             "en": "Reuse only when tasks, settings and outputs all suffice. If one observation is missing, extend or build instead of explaining it away later."
           },
+          "help": {
+            "zh": "先核对已发表套件是否同时提供你需要的任务、初始状态设置与判定输出。三者都够用才选原样复用——复用的是任务、场景、初始状态分布与判定口径，不只是名字。缺任何一个观测（如人工介入标记）就选扩展或新建。",
+            "en": "Check whether the published suite gives the tasks, settings and scoring outputs your claim needs. Choose reuse only when all three suffice; reuse keeps the published tasks, scenes, start distributions and scoring, not just the name. If one observation is missing, such as intervention flags, extend or build."
+          },
           "paper": "Section 4.2"
         },
         {
@@ -119,27 +192,77 @@
             "zh": "例：LIBERO 固定 commit 或本地工位 + 任务清单",
             "en": "e.g. LIBERO at a pinned commit, or a local station plus task list"
           },
+          "suggestions": ["LIBERO", "RoboCasa", "MetaWorld", "pilot station"],
           "why": {
             "zh": "版本可变时，同一套任务在两个时间点不是同一个测试。",
             "en": "When the version floats, the same task names are not the same test at two points in time."
           },
+          "help": {
+            "zh": "写“名称 + 钉死版本”：套件名加固定 commit/tag，或本地工位加任务清单及其版本。这段文字是复现锚点，会随方案一起进 sha256，两个时间点引用同一串才是同一个测试。写“最新版”或不带版本的工位名都不合格。",
+            "en": "Write name plus pinned version: a suite at a fixed commit or tag, or a local station with its task list and list version. This string is the reproducibility anchor hashed into the locked plan, so two runs quoting it are the same test. \"Latest\" or an unversioned station name does not qualify."
+          },
           "paper": "Table 9 step 2"
+        },
+        {
+          "key": "holdout_policy",
+          "label": {
+            "zh": "保留集政策",
+            "en": "Holdout policy"
+          },
+          "widget": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "none",
+              "label": {
+                "zh": "无保留（可用性筛查）",
+                "en": "None (usability screen)"
+              }
+            },
+            {
+              "value": "tasks",
+              "label": {
+                "zh": "预留部分任务只用于最终报告",
+                "en": "Reserve tasks for the final report only"
+              }
+            },
+            {
+              "value": "scenes",
+              "label": {
+                "zh": "预留部分场景/布局",
+                "en": "Reserve scenes/layouts"
+              }
+            }
+          ],
+          "why": {
+            "zh": "把“要不要保留集”变成一个明确的决定，而不是默认留空。",
+            "en": "Makes the holdout an explicit decision instead of a blank default."
+          },
+          "help": {
+            "zh": "可用性筛查通常选“无保留”。若结论要外推到未用于调参的任务或场景，选对应政策，并在下面的声明里写清保留什么、何时冻结。",
+            "en": "A usability screen usually holds nothing out. If the claim extends to tasks or scenes not used for tuning, pick that policy and write the reservation, freeze point and owner in the declaration below."
+          },
+          "paper": "Section 4.2"
         },
         {
           "key": "holdout_rule",
           "label": {
-            "zh": "保留集",
-            "en": "Holdouts"
+            "zh": "保留集声明",
+            "en": "Holdout declaration"
           },
           "widget": "textarea",
           "required": false,
           "placeholder": {
-            "zh": "本能力通常不需要保留集；如需要，写清保留什么、何时保留。",
-            "en": "Usually none for this capability. If needed, state what is held out and when."
+            "zh": "政策选“无”可留空；否则写明保留什么、何时冻结、谁批准改动。",
+            "en": "Leave empty when the policy is none; otherwise state what is reserved, when it freezes, and who may change it."
           },
           "why": {
-            "zh": "单目标完成通常只做可用性筛选；若无保留集，写“无”比留空更清楚。",
-            "en": "A completion screen usually holds nothing out. Writing \"none\" is clearer than leaving it blank."
+            "zh": "政策定了方向，声明才让它可核查：保留清单、冻结时点、批准人。",
+            "en": "The policy sets the direction; the declaration makes it auditable: the reserved list, the freeze point, the owner."
+          },
+          "help": {
+            "zh": "政策选“无”时本字段可留空。政策非“无”时，写明哪些任务或场景不许用于调参、划分何时冻结、谁批准改动——填的是规则声明，不是数据本身。",
+            "en": "Leave this empty when the policy is none. Otherwise state which tasks or scenes are barred from tuning, when the split freezes, and who may change it; it is a rule declaration, not the data."
           },
           "paper": "Section 4.2"
         }
@@ -169,6 +292,10 @@
             "zh": "链式任务中“到达第 k 步”不是独立试次；本能力要独立 reset，否则完成率会被链结构污染。",
             "en": "In a chain, \"reaching step k\" is not an independent trial. This capability needs independent resets or the rate is contaminated by chain structure."
           },
+          "help": {
+            "zh": "写明每条 episode 独立重置，并给出固定初始状态的范围（物体位姿界限、布局族）。一条 episode 就是一次从干净起点开始的试次。不要跨 episode 沿用状态，也不要把链式任务里走到的步数当试次。",
+            "en": "State that every episode resets independently and define the fixed initial-state range, such as object pose bounds or a layout family. One episode is one trial from a fresh start. Never carry state across episodes or count reached chain steps as trials."
+          },
           "paper": "Section 3.2; Section 3.5"
         },
         {
@@ -187,6 +314,10 @@
             "zh": "没有时限，成功率会随耐心变化，不可比。",
             "en": "Without a horizon the rate tracks patience, not capability."
           },
+          "help": {
+            "zh": "给出预算和停止语义：步数上限、墙钟时限，或两者并写明“先到先停”，再写到达上限后如何处置（终止并按目标状态判定）。数值必须在跑之前定死。",
+            "en": "Give the budget and its stop semantics: a step limit, a wall-clock limit, or both with \"whichever comes first\", plus what happens at the limit (the trial ends and is judged on goal state). Fix the numbers before the run."
+          },
           "paper": "Table 9 step 3"
         },
         {
@@ -204,6 +335,10 @@
           "why": {
             "zh": "判据必须是可检查的目标状态，不能是“看起来完成了”。",
             "en": "The predicate must be a checkable goal state, not \"looks done\"."
+          },
+          "help": {
+            "zh": "写一个可核查的目标状态：哪个物体、与哪个目标呈什么关系（进入容器、位于区域上）、稳定多久、在何时判定。它必须能从日志直接判定，不靠人眼解释。“看起来完成”或“抓到过”都不是判据。",
+            "en": "Write a checkable goal state: which object, in what relation to which target (inside the container, on the region), stable for how long, judged when. It must be decidable from the log without human interpretation. \"Looks done\" or \"grasped at some point\" is not a predicate."
           },
           "paper": "Table 10 row 1; Section 3.3"
         },
@@ -242,6 +377,10 @@
             "zh": "接管后完成的任务不能算自主成功；先声明规则，避免事后争论。",
             "en": "A task finished by a human is not an autonomous success. Declare the rule before the run."
           },
+          "help": {
+            "zh": "要干净的自主性筛查就选 forbidden；操作员必须在场保安全时选 allowed_counted_failure；只有承诺同时报告介入率才选 allowed_reported。无论选哪个，日志里的 intervention 标记都必须按此口径记录。",
+            "en": "Choose forbidden for a clean autonomy screen, allowed_counted_failure when operators must stay nearby for safety, and allowed_reported only if the intervention rate will be quoted alongside. Whichever you pick, the log's intervention flag must obey it."
+          },
           "paper": "Table 10 row 1; Section 3.5"
         }
       ]
@@ -269,6 +408,10 @@
           "why": {
             "zh": "有效失败必须留在分母里；只有无效起点才可替换。",
             "en": "Valid failures stay in the denominator; only invalid starts may be replaced."
+          },
+          "help": {
+            "zh": "写清计数单位：全部排定且通过声明有效性检查的 episode。没有特别声明就照默认提示写；有效失败留在分母里，只有预先声明的无效起点才可替换。",
+            "en": "State the counting unit: all scheduled episodes that passed the declared validity check. Follow the default hint unless you have a declared reason to differ; valid failures stay in, and only pre-declared invalid starts may be replaced."
           }
         },
         {
@@ -313,6 +456,10 @@
             "zh": "把安全和接管压进总分，会让“靠人完成”看起来像成功。",
             "en": "Folding safety and intervention into a total makes human-completed runs look successful."
           },
+          "help": {
+            "zh": "勾选所有将单独发布的成分。安全与介入建议保持勾选，让人工完成或不安全的运行藏不进总数；想让筛查能自我解释，再勾超时与失败原因。",
+            "en": "Select every component you will publish as its own number. Keep safety and intervention selected so human-finished or unsafe runs cannot hide in the total; add timeout and failure reason if the screen should explain itself."
+          },
           "paper": "Table 10 row 1; Section 3.6"
         },
         {
@@ -327,6 +474,10 @@
           "why": {
             "zh": "阈值必须在跑之前定；跑完再定等于按结果改标准。",
             "en": "The threshold must predate the run; setting it afterwards is fitting the bar to the result."
+          },
+          "help": {
+            "zh": "填完成率（或平均完成时间）的通过线，由部署方在任何计分运行之前决定并记录在此。工具不代填；也不要拿已经看过的试点结果反推这个数。",
+            "en": "Enter the pass bar for the completion rate (or mean completion time), decided by the deploying team before any scored run. The tool never prefills it; do not back-fit it to results you have already seen."
           },
           "placeholder": {
             "zh": "由部署方填写，本工具不预填",
@@ -359,6 +510,10 @@
             "zh": "干跑是发现“日志里根本没有这个字段”的唯一廉价时机。",
             "en": "A dry run is the cheap moment to find out the log does not contain the field you planned to count."
           },
+          "help": {
+            "zh": "描述这次不计分的演练：用哪些另外的场景、跑多少条、端到端验证什么（重置生效、日志字段齐全、计分与判据一致）。明确写出这些运行不进正式统计。",
+            "en": "Describe the unscored rehearsal: which separate scenes, how many episodes, and what you verify end to end — resets work, planned log fields exist, scoring matches the predicate. State that these runs stay out of the scored statistics."
+          },
           "paper": "Section 4.3"
         },
         {
@@ -376,6 +531,10 @@
           "why": {
             "zh": "锁定替换规则后，分母才不会被“看起来不对”的结果改掉。",
             "en": "Locking the replacement rule stops results that look wrong from changing the denominator."
+          },
+          "help": {
+            "zh": "枚举什么算无效起点（如物体超出声明范围、记录器故障），写明这类试次替换并留痕。同时写明有效失败绝不替换；不在清单上的情况一律留在分母里。",
+            "en": "Enumerate what counts as an invalid start, such as an object outside the declared range or a logger failure, and say those trials are replaced and logged. State that valid failures are never replaced; anything not on the list stays in the denominator."
           },
           "paper": "Section 4.3"
         }
@@ -488,6 +647,18 @@
         "zh": "阈值设为 100%：任何一次有效失败都会否决，确认这是有意的。",
         "en": "Threshold at 100%: a single valid failure vetoes the checkpoint. Confirm this is intended."
       }
+    },
+    {
+      "id": "BC-06",
+      "level": "error",
+      "stage": "plan",
+      "field": "holdout_rule",
+      "when": "set(holdout_policy) and holdout_policy != \"none\" and unset(holdout_rule)",
+      "message": {
+        "zh": "已选保留政策但不是“无”：声明必须写明保留什么、何时冻结、谁批准改动。",
+        "en": "A holdout policy other than none is chosen: the declaration must state what is reserved, when it freezes, and who may change it."
+      },
+      "paper": "Section 4.2"
     },
     {
       "id": "BC-L1",

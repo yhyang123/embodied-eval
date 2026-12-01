@@ -25,7 +25,9 @@
       <input id="planNote" type="text" data-i18n-ph="note_ph" placeholder="One line of context for this plan">
     </label>
     <button class="btn ghost" id="newBtn" data-i18n="new_plan">New</button>
+    <button class="btn ghost" id="assistBtn" aria-pressed="false" data-i18n="assist_btn">Assist</button>
     <button class="btn ghost" id="importBtn" data-i18n="import_plan">Import plan.json</button>
+    <button class="btn ghost" id="sideBtn" aria-pressed="true">Hide panel</button>
     <button class="btn ghost" id="langBtn" title="Language / 语言">中文</button>
     <input id="importFile" type="file" accept=".json,application/json" hidden>
   </div>
@@ -43,13 +45,15 @@
       <button class="tab active" data-panel="checks" role="tab" data-i18n="tab_checks">Checks</button>
       <button class="tab" data-panel="artifacts" role="tab" data-i18n="tab_artifacts">Artifacts</button>
       <button class="tab" data-panel="verify" role="tab" data-i18n="tab_verify">Verify log</button>
-      <button class="tab" data-panel="pattern" role="tab" data-i18n="tab_pattern">Pattern</button>
+      <button class="tab" data-panel="assist" role="tab" data-i18n="tab_assist" hidden>Assist</button>
     </nav>
     <div class="panel active" id="panel-checks"></div>
     <div class="panel" id="panel-artifacts"></div>
     <div class="panel" id="panel-verify"></div>
-    <div class="panel" id="panel-pattern"></div>
+    <div class="panel" id="panel-assist"></div>
   </aside>
+
+  <button class="side-handle" id="sideHandle" aria-pressed="true" aria-label="Hide panel">›</button>
 </main>
 
 <footer class="bottombar">

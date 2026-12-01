@@ -1,6 +1,6 @@
 **English** | [中文](README.zh.md)
 
-# embodied-eval
+# embodied-eval-for-applications
 
 Companion code for **Application-Oriented Evaluation of Embodied Manipulation:
 A Capability-Centered Review and Design Guide**.
