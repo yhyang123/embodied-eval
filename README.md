@@ -2,8 +2,7 @@
 
 # Application-Oriented Evaluation of Embodied Manipulation
 
-Companion code for **Application-Oriented Evaluation of Embodied Manipulation:
-A Capability-Centered Review and Design Guide**.
+Companion code for **《Application-Oriented Evaluation of Embodied Manipulation: A Capability-Centered Review and Design Guide》**.
 
 This repository ships the paper's overview and one runnable tool: **[SOP Studio](sop-studio/README.en.md)**,
 an implementation of the five-step evaluation SOP (§4.3). Python 3.10+, **zero third-party dependencies**;
